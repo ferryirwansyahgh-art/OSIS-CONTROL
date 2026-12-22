@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070D">
+<title>OSIS CONTROL</title>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100dvh;display:flex;flex-direction:column;padding:28px 22px;
+    background:#05070D;color:#EAF0FF;font:16px/1.5 system-ui,sans-serif}
+  main{flex:1;width:100%;max-width:380px;margin:auto;display:flex;flex-direction:column;justify-content:center}
+  h1{font-size:2.6rem;line-height:1;letter-spacing:-.02em;font-weight:800}
+  .garis{height:4px;width:100%;background:#1F7BFF;margin:16px 0 28px}
+  .panel{background:#0D1530;border:1px solid #1C2A55;border-radius:6px;padding:20px}
+  label{display:block;margin-bottom:8px}
+  input,button{width:100%;font:inherit;border-radius:4px;padding:14px}
+  input{background:#05070D;color:#EAF0FF;border:1px solid #31447F}
+  button{margin-top:14px;background:#1F7BFF;color:#020611;border:0;font-weight:700}
+  button:disabled{opacity:.5}
+  :focus-visible{outline:3px solid #8FBCFF;outline-offset:2px}
+  #pesan{min-height:1.5em;margin-top:14px;color:#FFB4A8}
+  footer{text-align:center;font-size:.75rem;color:#8D9AC4;padding-top:24px}
+  [hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <h1>OSIS<br>CONTROL</h1>
+  <div class="garis"></div>
+
+  <form class="panel" id="gerbang">
+    <label for="sandi">Kata sandi dari pengurus</label>
+    <input id="sandi" type="password" autocomplete="off" required>
+    <button id="tombol" disabled>Masuk</button>
+    <p id="pesan" role="status">Menghubungkan…</p>
+  </form>
+
+  <section class="panel" id="beranda" hidden>
+    <h2>Kata sandi benar</h2>
+    <p>Anda sudah masuk. Menu absensi, jadwal, dan program OSIS dibuat pada tahap berikutnya.</p>
+  </section>
+</main>
+<footer>POWERED BY FERRY IRWANSYAH</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBNmlQmcYd8fqyTfUgKT7hQL5q73ydJ2TA",
+  authDomain: "osis-control.firebaseapp.com",
+  projectId: "osis-control",
+  storageBucket: "osis-control.firebasestorage.app",
+  messagingSenderId: "977271312468",
+  appId: "1:977271312468:web:bff65e70138ae3a7c81dc1"
+};
+
+const $ = id => document.getElementById(id);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let aksesRef;
+
+function masuk(){ $("gerbang").hidden = true; $("beranda").hidden = false; }
+
+async function mulai(){
+  try{
+    const { user } = await signInAnonymously(auth);
+    aksesRef = doc(db, "akses", user.uid);
+  }catch(e){
+    $("pesan").textContent = "Gagal terhubung: " + e.code;
+    return;
+  }
+  // Sudah pernah masuk dan sandinya belum diganti?
+  try{
+    if ((await getDoc(aksesRef)).exists()) return masuk();
+  }catch(e){ /* belum punya akses */ }
+  $("pesan").textContent = "";
+  $("tombol").disabled = false;
+}
+
+$("gerbang").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("tombol").disabled = true;
+  $("pesan").textContent = "Memeriksa…";
+  try{
+    // Database hanya menerima tulisan ini jika kata sandinya benar
+    await setDoc(aksesRef, { kode: $("sandi").value, waktu: serverTimestamp() });
+    masuk();
+  }catch(err){
+    $("pesan").textContent = err.code === "permission-denied"
+      ? "Kata sandi salah. Tanyakan kepada pengurus."
+      : "Gagal memeriksa. Cek internet lalu coba lagi.";
+    $("tombol").disabled = false;
+  }
+});
+
+mulai();
+</script>
+</body>
+</html>
