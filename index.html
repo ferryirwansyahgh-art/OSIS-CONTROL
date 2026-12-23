@@ -163,7 +163,6 @@ function buka(h){
 function isian(h,ref,d={}){
   const f=el("form","","kartu");
   skema[h].forEach(([n,label,jenis="text"])=>{
-     i=el("input"); i.name=n;
         const i=el(n==="deskripsi"?"textarea":"input"); i.name=n; if(n==="deskripsi")i.rows=10; else i.type=jenis; i.value=d[n]||""; i.required=["nama","tanggal","waktu"].includes(n);
     f.append(el("p",label),i);
   });
