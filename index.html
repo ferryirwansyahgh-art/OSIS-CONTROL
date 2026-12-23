@@ -298,3 +298,66 @@ await signOut(auth);
 </script>
 </body>
 </html>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(()=>{
+const isi=document.getElementById("isi");
+
+async function pindai(tombolHadir){
+  const layar=document.createElement("div");
+  layar.style.cssText="position:fixed;inset:0;z-index:99;background:#031B52;padding:24px;overflow:auto";
+  const kotak=document.createElement("div");
+  kotak.id="pemindai";
+  const tutup=document.createElement("button");
+  tutup.textContent="Tutup kamera";
+  layar.append(kotak,tutup);
+  document.body.append(layar);
+  const s=new Html5Qrcode("pemindai");
+  let selesai=false;
+  const berhenti=async()=>{selesai=true;try{await s.stop()}catch(e){}layar.remove()};
+  tutup.onclick=berhenti;
+  try{
+    await s.start({facingMode:"environment"},{fps:10,qrbox:220},async teks=>{
+      const cocok=teks.match(/^MOBVA:(\d{6})$/);
+      if(!cocok||selesai)return;
+      await berhenti();
+      const asli=window.prompt;
+      window.prompt=()=>cocok[1];
+      tombolHadir.click();
+      window.prompt=asli;
+    });
+  }catch(e){
+    layar.remove();
+    alert("Kamera tidak bisa dibuka. Izinkan kamera di browser.");
+  }
+}
+
+function periksa(){
+  isi.querySelectorAll("button").forEach(b=>{
+    if(b.textContent!=="Absen hadir"||b.dataset.qr)return;
+    b.dataset.qr="1";
+    const q=document.createElement("button");
+    q.type="button";q.textContent="Pindai QR";
+    q.onclick=()=>pindai(b);
+    b.before(q);
+  });
+  isi.querySelectorAll("p.info").forEach(p=>{
+    const cocok=p.textContent.match(/^Kode: (\d{6})/);
+    if(!cocok||p.dataset.qr===cocok[1])return;
+    p.dataset.qr=cocok[1];
+    p.parentElement.querySelector("img")?.remove();
+    const qr=qrcode(0,"M");
+    qr.addData("MOBVA:"+cocok[1]);
+    qr.make();
+    const g=document.createElement("img");
+    g.src=qr.createDataURL(8,16);
+    g.alt="Kode QR absen";
+    g.style.cssText="display:block;width:100%;max-width:260px;margin:12px auto";
+    p.after(g);
+    setTimeout(()=>g.remove(),300000);
+  });
+}
+new MutationObserver(periksa).observe(isi,{childList:true,subtree:true});
+})();
+               </script>
