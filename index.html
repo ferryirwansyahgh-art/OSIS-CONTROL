@@ -181,7 +181,7 @@ function isian(h,ref,d={}){
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>buka(b.dataset.h));
 await auth.authStateReady();
-muat();
+await signOut(auth);
 </script>
 </body>
 </html>
