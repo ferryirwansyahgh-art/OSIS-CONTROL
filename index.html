@@ -3,219 +3,182 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#05070D">
 <title>OSIS CONTROL</title>
 <style>
-  *{box-sizing:border-box;margin:0}
-  body{min-height:100dvh;background:#05070D;color:#EAF0FF;font:16px/1.5 system-ui,sans-serif;padding:24px 18px}
-  .wadah{max-width:480px;margin:auto}
-  h1{font-size:2rem;line-height:1.1;font-weight:800}
-  .garis{height:4px;background:#1F7BFF;margin:12px 0 20px}
-  .panel{background:#0D1530;border:1px solid #1C2A55;border-radius:6px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
-  label{display:block;margin:10px 0 4px}
-  input,select,textarea,button{width:100%;font:inherit;border-radius:4px;padding:12px;color:#EAF0FF;background:#05070D;border:1px solid #31447F}
-  button{background:#1F7BFF;color:#020611;border:0;font-weight:700;margin-top:12px}
-  button.kedua{background:transparent;color:#8FBCFF;border:1px solid #31447F;font-weight:400}
-  button:disabled{opacity:.5}
-  nav{display:flex;gap:8px;margin-bottom:16px}
-  nav button{margin:0}
-  nav button[aria-pressed=false]{background:#0D1530;color:#EAF0FF}
-  .baris{display:flex;gap:8px}
-  .info{color:#8D9AC4;font-size:.9rem;white-space:pre-line}
-  .pesan{min-height:1.5em;margin-top:12px;color:#FFB4A8}
-  :focus-visible{outline:3px solid #8FBCFF;outline-offset:2px}
-  footer{text-align:center;font-size:.75rem;color:#8D9AC4;padding-top:24px}
-  [hidden]{display:none}
+*{box-sizing:border-box;margin:0}
+body{background:#F6F9FF;color:#06205C;font:16px/1.5 system-ui,sans-serif;min-height:100dvh}
+.wadah{max-width:440px;margin:auto;padding:0 20px 110px}
+.kepala{margin:0 -20px 20px;padding:36px 24px 44px;background:linear-gradient(135deg,#03205F,#0A5BE8);color:#fff;border-radius:0 0 50% 8%/0 0 40px 20px}
+.logo{text-align:center;padding:56px 0 20px}
+.logo div{display:inline-block;font-size:64px;background:linear-gradient(135deg,#1F7BFF,#0646C4);border-radius:28px;padding:6px 26px;color:#fff;box-shadow:0 14px 30px #0A5BE84D}
+input,select,textarea,button{width:100%;font:inherit;padding:15px 18px;border-radius:18px;border:1px solid #C9D9F8;background:#fff;color:#06205C;margin-top:12px}
+button{border:0;background:linear-gradient(135deg,#1068FF,#0646C4);color:#fff;font-weight:700;box-shadow:0 8px 20px #0A5BE833}
+button.teks{background:#fff;color:#0A5BE8;border:1px solid #C9D9F8;box-shadow:none}
+.kartu{background:#fff;border:1px solid #DCE7FB;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 8px 22px #123A8017;overflow-wrap:anywhere}
+.menu{display:flex;gap:16px;align-items:center;text-align:left;color:#06205C;background:#fff}
+.menu i{font-style:normal;font-size:28px;background:#0A5BE8;border-radius:18px;padding:8px 14px}
+.menu small{display:block;font-weight:400;color:#62719A}
+.banner{background:linear-gradient(120deg,#021C58,#0A4FD0);color:#fff;padding:26px 22px}
+.info{color:#62719A;font-size:.9rem}
+.pesan{color:#B3261E;margin-top:12px;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -6px 20px #123A8020;padding:6px}
+nav button{background:none;color:#0A5BE8;box-shadow:none;margin:0;font-size:.85rem;padding:12px 4px}
+footer{text-align:center;color:#0A5BE8;font-size:.8rem;margin-top:30px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <div class="wadah">
-  <h1>OSIS CONTROL</h1>
-  <div class="garis"></div>
-
-  <form class="panel" id="gerbang">
-    <label for="sandi">Kata sandi dari pengurus</label>
-    <input id="sandi" type="password" autocomplete="off" required>
-    <button id="tombol" disabled>Masuk</button>
-    <p class="pesan" id="pesan" role="status">Menghubungkan…</p>
-  </form>
-
-  <main id="beranda" hidden>
+  <section id="gerbang">
+    <div class="logo"><div>✓</div><h1>Absensi Digital</h1><p class="info">Masuk untuk melanjutkan ke OSIS CONTROL</p></div>
+    <form id="form">
+      <input id="nama" placeholder="Nama lengkap" required>
+      <input id="sandi" type="password" placeholder="Kata sandi Anda (min. 6)" minlength="6" required>
+      <div id="ekstra" hidden>
+        <select id="jabatan"><option>Anggota OSIS</option><option>Ketua OSIS</option><option>Wakil Ketua</option><option>Sekretaris</option><option>Bendahara</option><option>Pengurus Inti</option><option>Pembina OSIS</option></select>
+        <input id="kode" type="password" placeholder="Kode dari pengurus">
+      </div>
+      <button type="button" class="teks" id="lihat">Lihat kata sandi</button>
+      <button id="kirim">Masuk</button>
+      <button type="button" class="teks" id="ganti">Belum punya akun? Daftar</button>
+    </form>
+    <p class="pesan" id="pesan"></p>
+  </section>
+  <main id="app" hidden>
+    <header class="kepala"><h2 id="halo"></h2><p>Selamat datang di OSIS CONTROL</p></header>
+    <div id="isi"></div>
     <nav>
-      <button id="navAgenda" aria-pressed="true">Agenda</button>
-      <button id="navProgram" aria-pressed="false">Program OSIS</button>
+      <button data-h="beranda">🏠<br>Beranda</button>
+      <button data-h="agenda">📅<br>Agenda</button>
+      <button data-h="program">⭐<br>Program</button>
+      <button data-h="profil">👤<br>Profil</button>
     </nav>
-    <button id="tambah" class="kedua" hidden>Tambah data</button>
-    <form class="panel" id="isian" hidden></form>
-    <div id="daftar"></div>
-    <p class="info" id="idhp"></p>
   </main>
-  <footer>POWERED BY FERRY IRWANSYAH</footer>
+  <footer>Powered by <b>FERRY IRWANSYAH</b></footer>
 </div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection, onSnapshot, serverTimestamp }
-  from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const app = initializeApp({
-  apiKey: "AIzaSyBNmlQmcYd8fqyTfUgKT7hQL5q73ydJ2TA",
-  authDomain: "osis-control.firebaseapp.com",
-  projectId: "osis-control",
-  appId: "1:977271312468:web:bff65e70138ae3a7c81dc1"
+  apiKey:"AIzaSyBNmlQmcYd8fqyTfUgKT7hQL5q73ydJ2TA",
+  authDomain:"osis-control.firebaseapp.com",
+  projectId:"osis-control",
+  appId:"1:977271312468:web:bff65e70138ae3a7c81dc1"
 });
-const auth = getAuth(app), db = getFirestore(app);
-const $ = id => document.getElementById(id);
-
-// Daftar kolom: [nama, label, jenis atau pilihan]
-const skema = {
-  agenda: [["nama","Nama kegiatan","text"],["jenis","Jenis",["Rapat","Piket","Event","Evaluasi"]],
-    ["tanggal","Tanggal","date"],["waktu","Waktu","time"],["lokasi","Lokasi","text"],
-    ["pj","Penanggung jawab","text"],["divisi","Divisi","text"],["deskripsi","Deskripsi","textarea"]],
-  program: [["nama","Nama program","text"],["divisi","Divisi","text"],
-    ["status","Status",["Direncanakan","Berjalan","Selesai"]],["deskripsi","Deskripsi","textarea"]]
+const auth=getAuth(app), db=getFirestore(app), $=id=>document.getElementById(id);
+const skema={
+  agenda:[["nama","Nama kegiatan"],["tanggal","Tanggal","date"],["waktu","Waktu","time"],["lokasi","Lokasi"],["pj","Penanggung jawab"],["divisi","Divisi"],["deskripsi","Deskripsi"]],
+  program:[["nama","Nama program"],["divisi","Divisi"],["status","Status (Direncanakan/Berjalan/Selesai)"],["deskripsi","Deskripsi"]]
 };
-let uid, petugas = false, aktif = "agenda", data = [], berhenti, idUbah;
+let daftar=false, petugas=false, saya={}, stop;
 
-function buat(tag, teks, kelas){
-  const el = document.createElement(tag);
-  if (teks) el.textContent = teks;
-  if (kelas) el.className = kelas;
-  return el;
-}
+function el(tag,teks="",kelas=""){const e=document.createElement(tag);e.textContent=teks;e.className=kelas;return e}
+function tombol(teks,aksi,kelas="teks"){const b=el("button",teks,kelas);b.type="button";b.onclick=async()=>{try{await aksi()}catch(e){alert("Gagal: "+e.code)}};return b}
 
-function tampil(){
-  const daftar = $("daftar");
-  daftar.replaceChildren();
-  if (!data.length) daftar.append(buat("p", "Belum ada data.", "panel"));
-  const urut = d => aktif === "agenda" ? d.tanggal + d.waktu : d.nama;
-  [...data].sort((a,b) => urut(a).localeCompare(urut(b))).forEach(d => {
-    const kartu = buat("article", "", "panel");
-    kartu.append(buat("h3", d.nama));
-    skema[aktif].slice(1).forEach(([k, label]) => {
-      if (d[k]) kartu.append(buat("p", label + ": " + d[k], "info"));
-    });
-    if (petugas){
-      const baris = buat("div", "", "baris");
-      const ubah = buat("button", "Ubah", "kedua"), hapus = buat("button", "Hapus", "kedua");
-      ubah.onclick = () => bukaIsian(d);
-      hapus.onclick = async () => {
-        if (!confirm("Hapus " + d.nama + "?")) return;
-        try{ await deleteDoc(doc(db, aktif, d.id)); }
-        catch(e){ alert("Gagal menghapus: " + e.code); }
-      };
-      baris.append(ubah, hapus);
-      kartu.append(baris);
-    }
-    daftar.append(kartu);
-  });
-}
-
-function bukaIsian(d = {}){
-  const form = $("isian"), koleksi = aktif;
-  idUbah = d.id;
-  form.replaceChildren();
-  skema[koleksi].forEach(([k, label, jenis]) => {
-    const pilihan = Array.isArray(jenis);
-    const el = buat(pilihan ? "select" : jenis === "textarea" ? "textarea" : "input");
-    if (pilihan) jenis.forEach(p => el.append(buat("option", p)));
-    else if (jenis !== "textarea") el.type = jenis;
-    el.name = el.id = k;
-    el.required = ["nama","tanggal","waktu"].includes(k);
-    if (d[k]) el.value = d[k];
-    const lb = buat("label", label);
-    lb.htmlFor = k;
-    form.append(lb, el);
-  });
-  const simpan = buat("button", "Simpan"), batal = buat("button", "Batal", "kedua");
-  batal.type = "button";
-  batal.onclick = () => form.hidden = true;
-  form.append(simpan, batal);
-  form.onsubmit = async e => {
-    e.preventDefault();
-    simpan.disabled = true;
-    const isi = Object.fromEntries(new FormData(form));
-    isi.nama = isi.nama.trim();
-    try{
-      if (idUbah) await setDoc(doc(db, koleksi, idUbah), isi);
-      else await addDoc(collection(db, koleksi), isi);
-      form.hidden = true;
-    }catch(err){
-      alert("Gagal menyimpan: " + err.code);
-      simpan.disabled = false;
-    }
-  };
-  form.hidden = false;
-  form.scrollIntoView();
-}
-
-function pilih(nama){
-  aktif = nama;
-  data = [];
-  $("isian").hidden = true;
-  $("navAgenda").setAttribute("aria-pressed", nama === "agenda");
-  $("navProgram").setAttribute("aria-pressed", nama === "program");
-  $("daftar").replaceChildren(buat("p", "Memuat…", "panel"));
-  if (berhenti) berhenti();
-  berhenti = onSnapshot(collection(db, nama),
-    s => { data = s.docs.map(x => ({ ...x.data(), id: x.id })); tampil(); },
-    e => $("daftar").replaceChildren(buat("p", "Gagal memuat: " + e.code, "panel")));
-}
-
-async function masuk(){
-  $("gerbang").hidden = true;
-  $("beranda").hidden = false;
-  try{ petugas = (await getDoc(doc(db, "petugas", uid))).exists(); }
-  catch(e){ petugas = false; }
-  $("tambah").hidden = !petugas;
-  $("idhp").textContent = (petugas ? "Mode petugas aktif.\n" : "") + "ID HP ini: " + uid;
-  pilih("agenda");
-}
-
-async function mulai(){
-  try{ uid = (await signInAnonymously(auth)).user.uid; }
-  catch(e){ $("pesan").textContent = "Gagal terhubung: " + e.code; return; }
-  try{ if ((await getDoc(doc(db, "akses", uid))).exists()) return masuk(); }
-  catch(e){ /* belum punya akses */ }
-  $("pesan").textContent = "";
-  $("tombol").disabled = false;
-}
-
-$("gerbang").onsubmit = async e => {
+$("lihat").onclick=()=>$("sandi").type=$("sandi").type==="password"?"text":"password";
+$("ganti").onclick=()=>{
+  daftar=!daftar; $("ekstra").hidden=!daftar;
+  $("kirim").textContent=daftar?"Daftar":"Masuk";
+  $("ganti").textContent=daftar?"Sudah punya akun? Masuk":"Belum punya akun? Daftar";
+};
+$("form").onsubmit=async e=>{
   e.preventDefault();
-  $("tombol").disabled = true;
-  $("pesan").textContent = "Memeriksa…";
+  const nama=$("nama").value.trim(), sandi=$("sandi").value;
+  const email=nama.toLowerCase().replace(/[^a-z0-9]/g,"")+"@osis.app";
+  $("kirim").disabled=true; $("pesan").textContent="Memproses…";
   try{
-    await setDoc(doc(db, "akses", uid), { kode: $("sandi").value, waktu: serverTimestamp() });
-    masuk();
+    if(daftar){
+      const {user}=await createUserWithEmailAndPassword(auth,email,sandi);
+      try{await setDoc(doc(db,"anggota",user.uid),{nama,jabatan:$("jabatan").value,status:"menunggu",kode:$("kode").value.trim()})}
+      catch(err){await user.delete();throw err}
+    }else await signInWithEmailAndPassword(auth,email,sandi);
+    await muat();
   }catch(err){
-    $("pesan").textContent = err.code === "permission-denied"
-      ? "Kata sandi salah. Tanyakan kepada pengurus."
-      : "Gagal memeriksa. Cek internet lalu coba lagi.";
-    $("tombol").disabled = false;
+    $("pesan").textContent={"auth/email-already-in-use":"Nama ini sudah terdaftar.","auth/invalid-credential":"Nama atau kata sandi salah.","permission-denied":"Kode dari pengurus salah."}[err.code]||"Gagal: "+err.code;
   }
+  $("kirim").disabled=false;
 };
-$("tambah").onclick = () => bukaIsian();
-$("navAgenda").onclick = () => pilih("agenda");
-$("navProgram").onclick = () => pilih("program");
-mulai();
+
+async function muat(){
+  const u=auth.currentUser;
+  if(!u||u.isAnonymous)return;
+  petugas=(await getDoc(doc(db,"petugas",u.uid))).exists();
+  const a=await getDoc(doc(db,"anggota",u.uid));
+  saya=a.exists()?a.data():{nama:"Pengurus",jabatan:"Petugas"};
+  if(!petugas&&saya.status!=="disetujui"){
+    $("pesan").textContent="Menunggu persetujuan pengurus. ID akun: "+u.uid;
+    return;
+  }
+  $("gerbang").hidden=true; $("app").hidden=false;
+  $("halo").textContent="Halo, "+saya.nama+"!";
+  buka("beranda");
+}
+
+function buka(h){
+  if(stop)stop();
+  stop=null;
+  const isi=$("isi"); isi.replaceChildren();
+  if(h==="beranda"){
+    const b=el("div","","kartu banner");
+    b.append(el("h3","Bersama Membangun Organisasi yang Lebih Baik"),el("p","“Disiplin, Aktif, dan Berprestasi”"));
+    isi.append(b);
+    [["✅","Absensi Digital","Segera hadir",()=>alert("Absensi dibuat pada tahap berikutnya.")],
+     ["📅","Agenda","Lihat jadwal kegiatan",()=>buka("agenda")],
+     ["⭐","Program","Informasi program kegiatan",()=>buka("program")]].forEach(([ikon,judul,ket,aksi])=>{
+      const k=tombol("",aksi,"kartu menu"), t=el("span",judul);
+      t.append(el("small",ket)); k.append(el("i",ikon),t); isi.append(k);
+    });
+  }else if(h==="profil"){
+    const k=el("div","","kartu");
+    k.append(el("h3",saya.nama),el("p",saya.jabatan),el("p","ID akun: "+auth.currentUser.uid,"info"));
+    isi.append(k);
+    if(petugas)isi.append(tombol("Persetujuan anggota",()=>buka("anggota")));
+    isi.append(tombol("Keluar",async()=>{await signOut(auth);location.reload()}));
+  }else{
+    const list=el("div");
+    if(petugas&&skema[h])isi.append(tombol("Tambah data",()=>isian(h),""));
+    isi.append(list);
+    stop=onSnapshot(collection(db,h),s=>{
+      list.replaceChildren();
+      if(s.empty)list.append(el("p","Belum ada data.","kartu"));
+      s.docs.forEach(x=>{
+        const d=x.data(), k=el("article","","kartu");
+        k.append(el("h3",d.nama));
+        if(h==="anggota"){
+          k.append(el("p",d.jabatan+" • "+d.status,"info"));
+          if(d.status!=="disetujui")k.append(tombol("Setujui",()=>updateDoc(x.ref,{status:"disetujui"}),""));
+          k.append(tombol("Hapus",()=>confirm("Hapus "+d.nama+"?")&&deleteDoc(x.ref)));
+        }else{
+          skema[h].slice(1).forEach(([f,label])=>{if(d[f])k.append(el("p",label+": "+d[f],"info"))});
+          if(petugas)k.append(tombol("Ubah",()=>isian(h,x.ref,d)),tombol("Hapus",()=>confirm("Hapus "+d.nama+"?")&&deleteDoc(x.ref)));
+        }
+        list.append(k);
+      });
+    },e=>list.replaceChildren(el("p","Gagal memuat: "+e.code,"kartu")));
+  }
+}
+
+function isian(h,ref,d={}){
+  const f=el("form","","kartu");
+  skema[h].forEach(([n,label,jenis="text"])=>{
+    const i=el("input"); i.name=n; i.type=jenis; i.value=d[n]||""; i.required=["nama","tanggal","waktu"].includes(n);
+    f.append(el("p",label),i);
+  });
+  f.append(el("button","Simpan"),tombol("Batal",()=>buka(h)));
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(f));
+    try{ref?await setDoc(ref,data):await addDoc(collection(db,h),data);buka(h)}
+    catch(err){alert("Gagal menyimpan: "+err.code)}
+  };
+  $("isi").replaceChildren(f);
+}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>buka(b.dataset.h));
+await auth.authStateReady();
+muat();
 </script>
 </body>
-</html><style>
-  :root{color-scheme:light}
-  body{background:#F3F7FF;color:#14254A}
-  h1{background:linear-gradient(135deg,#0B3D91,#1F7BFF);color:#fff;padding:26px 20px;border-radius:18px;box-shadow:0 10px 24px #1F5FD03D}
-  .garis{display:none}
-  h1+.garis+form,#beranda{margin-top:18px}
-  h3{color:#0B3D91}
-  .panel{background:#fff;border:1px solid #DCE7FB;border-radius:16px;box-shadow:0 6px 18px #123A8014}
-  input,select,textarea{background:#fff;color:#14254A;border:1px solid #BCD0F5;border-radius:12px}
-  button{background:#1458D4;color:#fff;border-radius:12px}
-  button.kedua{background:#fff;color:#1458D4;border:1.5px solid #1458D4;margin-bottom:12px}
-  nav button[aria-pressed=false]{background:#fff;color:#1458D4;border:1px solid #BCD0F5}
-  .info{color:#51638A}
-  .pesan{color:#B3261E}
-  footer{color:#51638A}
-</style>
-
+</html>
