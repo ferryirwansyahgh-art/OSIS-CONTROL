@@ -184,4 +184,61 @@ await auth.authStateReady();
 await signOut(auth);
 </script>
 </body>
-</html>
+</html><script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, query, where, onSnapshot, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const auth=getAuth(getApp()), db=getFirestore(getApp()), isi=document.getElementById("isi");
+let stop=[];
+const berhenti=()=>{stop.forEach(s=>s());stop=[]};
+function el(tag,teks="",kelas=""){const e=document.createElement(tag);e.textContent=teks;e.className=kelas;return e}
+function tombol(teks,aksi){const b=el("button",teks);b.type="button";b.onclick=async()=>{b.disabled=true;try{await aksi()}catch(e){alert("Gagal: "+(e.code||e.message));b.disabled=false}};return b}
+const jam=w=>w?w.toDate().toTimeString().slice(0,5):"…";
+
+async function absensi(){
+  berhenti();
+  isi.replaceChildren(el("p","Memuat…","kartu"));
+  const uid=auth.currentUser.uid;
+  const petugas=(await getDoc(doc(db,"petugas",uid))).exists();
+  const saya=(await getDoc(doc(db,"anggota",uid))).data();
+  const hari=new Date().toLocaleDateString("sv");
+  const agenda=(await getDocs(collection(db,"agenda"))).docs.map(x=>({id:x.id,...x.data()})).filter(a=>a.tanggal===hari);
+  const milik=el("div"), daftar=el("div");
+  isi.replaceChildren(el("h3","Absensi hari ini"),milik,daftar);
+  if(!agenda.length){milik.append(el("p","Belum ada kegiatan hari ini.","kartu"));return}
+  const gagal=e=>alert("Gagal memuat: "+e.code);
+
+  stop.push(onSnapshot(query(collection(db,"absensi"),where("uid","==",uid)),s=>{
+    milik.replaceChildren();
+    agenda.forEach(a=>{
+      const k=el("div","","kartu"), ada=s.docs.find(x=>x.data().agendaId===a.id);
+      k.append(el("h3",a.nama),el("p","Pukul "+a.waktu,"info"));
+      if(ada)k.append(el("p","Status: "+ada.data().status.toUpperCase()));
+      else k.append(tombol("Absen",()=>setDoc(doc(db,"absensi",a.id+"_"+uid),{agendaId:a.id,kegiatan:a.nama,mulai:a.waktu,uid,nama:saya.nama,jabatan:saya.jabatan,status:"menunggu",waktu:serverTimestamp()})));
+      milik.append(k);
+    });
+  },gagal));
+
+  if(petugas)stop.push(onSnapshot(collection(db,"absensi"),s=>{
+    const data=s.docs.filter(x=>agenda.some(a=>a.id===x.data().agendaId));
+    data.sort((a,b)=>(a.data().status!=="menunggu")-(b.data().status!=="menunggu"));
+    daftar.replaceChildren(el("h3","Persetujuan absen ("+data.filter(x=>x.data().status==="menunggu").length+" menunggu)"));
+    data.forEach(x=>{
+      const d=x.data(), k=el("div","","kartu");
+      k.append(el("h3",d.nama),el("p",d.jabatan+" • "+d.kegiatan+" • "+jam(d.waktu),"info"),el("p","Status: "+d.status));
+      if(d.status==="menunggu")k.append(
+        tombol("Setuju",()=>updateDoc(x.ref,{status:jam(d.waktu)>d.mulai?"terlambat":"hadir"})),
+        tombol("Tolak",()=>updateDoc(x.ref,{status:"ditolak"})));
+      daftar.append(k);
+    });
+  },gagal));
+}
+
+isi.addEventListener("click",e=>{
+  const b=e.target.closest("button.menu");
+  if(b&&b.textContent.includes("Absensi Digital")){e.stopPropagation();absensi().catch(x=>alert("Gagal: "+(x.code||x.message)))}
+  else if(b)berhenti();
+},true);
+document.querySelector("nav").addEventListener("click",berhenti);
+  </script>
