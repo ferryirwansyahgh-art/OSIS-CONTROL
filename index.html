@@ -163,7 +163,8 @@ function buka(h){
 function isian(h,ref,d={}){
   const f=el("form","","kartu");
   skema[h].forEach(([n,label,jenis="text"])=>{
-    const i=el("input"); i.name=n; i.type=jenis; i.value=d[n]||""; i.required=["nama","tanggal","waktu"].includes(n);
+     i=el("input"); i.name=n;
+        const i=el(n==="deskripsi"?"textarea":"input"); i.name=n; if(n==="deskripsi")i.rows=10; else i.type=jenis; i.value=d[n]||""; i.required=["nama","tanggal","waktu"].includes(n);
     f.append(el("p",label),i);
   });
   f.append(el("button","Simpan"),tombol("Batal",()=>buka(h)));
@@ -181,4 +182,4 @@ await auth.authStateReady();
 muat();
 </script>
 </body>
-</html>
+</html><style>.info{white-space:pre-line}</style>
