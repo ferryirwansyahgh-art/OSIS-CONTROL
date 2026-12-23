@@ -148,7 +148,7 @@ function buka(h){
         k.append(el("h3",d.nama));
         if(h==="anggota"){
           k.append(el("p",d.jabatan+" • "+d.status,"info"));
-          if(d.status!=="disetujui")k.append(tombol("Setujui",()=>updateDoc(x.ref,{status:"disetujui"}),""));
+          if(d.status!=="disetujui")k.append(tombol("Setujui",()=>updateDoc(x.ref,{status:"disetujui"}),""));          else k.append(tombol("Bekukan",()=>confirm("Bekukan "+d.nama+"?")&&updateDoc(x.ref,{status:"dibekukan"})));
           k.append(tombol("Hapus",()=>confirm("Hapus "+d.nama+"?")&&deleteDoc(x.ref)));
         }else{
           skema[h].slice(1).forEach(([f,label])=>{if(d[f])k.append(el("p",label+":"+(f==="deskripsi"?"\n":" ")+d[f],"info"))});
