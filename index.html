@@ -19,7 +19,7 @@ button.teks{background:#fff;color:#0A5BE8;border:1px solid #C9D9F8;box-shadow:no
 .menu i{font-style:normal;font-size:28px;background:#0A5BE8;border-radius:18px;padding:8px 14px}
 .menu small{display:block;font-weight:400;color:#62719A}
 .banner{background:linear-gradient(120deg,#021C58,#0A4FD0);color:#fff;padding:26px 22px}
-.info{color:#62719A;font-size:.9rem}
+.info{color:#62719A;font-size:.9rem;white-space:pre-line}
 .pesan{color:#B3261E;margin-top:12px;text-align:center}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-radius:26px 26px 0 0;box-shadow:0 -6px 20px #123A8020;padding:6px}
 nav button{background:none;color:#0A5BE8;box-shadow:none;margin:0;font-size:.85rem;padding:12px 4px}
@@ -75,7 +75,7 @@ const skema={
 let daftar=false, petugas=false, saya={}, stop;
 
 function el(tag,teks="",kelas=""){const e=document.createElement(tag);e.textContent=teks;e.className=kelas;return e}
-function tombol(teks,aksi,kelas="teks"){const b=el("button",teks,kelas);b.type="button";b.onclick=async()=>{try{await aksi()}catch(e){alert("Gagal: "+e.code)}};return b}
+function tombol(teks,aksi,kelas="teks"){const b=el("button",teks,kelas);b.type="button";b.onclick=async()=>{try{await aksi()}catch(e){alert("Gagal: "+(e.code||e.message))}};return b}
 
 $("lihat").onclick=()=>$("sandi").type=$("sandi").type==="password"?"text":"password";
 $("ganti").onclick=()=>{
@@ -151,7 +151,7 @@ function buka(h){
           if(d.status!=="disetujui")k.append(tombol("Setujui",()=>updateDoc(x.ref,{status:"disetujui"}),""));
           k.append(tombol("Hapus",()=>confirm("Hapus "+d.nama+"?")&&deleteDoc(x.ref)));
         }else{
-          skema[h].slice(1).forEach(([f,label])=>{if(d[f])k.append(el("p",label+": "+d[f],"info"))});
+          skema[h].slice(1).forEach(([f,label])=>{if(d[f])k.append(el("p",label+":"+(f==="deskripsi"?"\n":" ")+d[f],"info"))});
           if(petugas)k.append(tombol("Ubah",()=>isian(h,x.ref,d)),tombol("Hapus",()=>confirm("Hapus "+d.nama+"?")&&deleteDoc(x.ref)));
         }
         list.append(k);
@@ -163,7 +163,10 @@ function buka(h){
 function isian(h,ref,d={}){
   const f=el("form","","kartu");
   skema[h].forEach(([n,label,jenis="text"])=>{
-        const i=el(n==="deskripsi"?"textarea":"input"); i.name=n; if(n==="deskripsi")i.rows=10; else i.type=jenis; i.value=d[n]||""; i.required=["nama","tanggal","waktu"].includes(n);
+    const panjang=n==="deskripsi";
+    const i=el(panjang?"textarea":"input");
+    if(panjang)i.rows=10; else i.type=jenis;
+    i.name=n; i.value=d[n]||""; i.required=["nama","tanggal","waktu"].includes(n);
     f.append(el("p",label),i);
   });
   f.append(el("button","Simpan"),tombol("Batal",()=>buka(h)));
@@ -181,4 +184,4 @@ await auth.authStateReady();
 muat();
 </script>
 </body>
-</html><style>.info{white-space:pre-line}</style>
+</html>
