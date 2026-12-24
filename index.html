@@ -365,3 +365,67 @@ function periksa(){
 new MutationObserver(periksa).observe(isi,{childList:true,subtree:true});
 })();
                </script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+const el = (tag, teks = "", kelas = "") => {
+  const e = document.createElement(tag);
+  e.textContent = teks; e.className = kelas; return e;
+};
+
+async function rekapSaya() {
+  const app = getApp(), db = getFirestore(app), uid = getAuth(app).currentUser.uid;
+  const muat = el("p", "Memuat rekap…", "info");
+  isi.replaceChildren(muat);
+  scrollTo(0, 0);
+  try {
+    const [g, a] = await Promise.all([
+      getDocs(collection(db, "agenda")),
+      getDocs(query(collection(db, "absensi"), where("uid", "==", uid)))
+    ]);
+    if (!muat.isConnected) return;
+    const absen = a.docs.map(d => d.data());
+    const hariIni = new Date().toLocaleDateString("sv");
+    const n = { hadir: 0, terlambat: 0, izin: 0, alpa: 0 };
+    const riwayat = [];
+    g.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((x, y) => y.tanggal.localeCompare(x.tanggal))
+      .forEach(k => {
+        const data = absen.find(x => x.agendaId === k.id);
+        const s = data?.status;
+        if (s === "hadir" || s === "terlambat" || s === "izin") n[s]++;
+        else if (k.tanggal < hariIni) n.alpa++;
+        else if (!data) return;
+        const status = s || "tidak hadir";
+        const kartu = el("div", "", "kartu");
+        const warna = { terlambat: "menunggu", izin: "disetujui", "tidak hadir": "ditolak" }[status] || status;
+        kartu.append(el("h3", k.nama), el("p", k.tanggal, "info"), el("span", status.toUpperCase(), "lencana " + warna));
+        if (data?.alasan) kartu.append(el("p", "Keterangan: " + data.alasan, "info"));
+        riwayat.push(kartu);
+      });
+    const total = n.hadir + n.terlambat + n.izin + n.alpa;
+    const persen = total ? Math.round((n.hadir + n.terlambat) / total * 100) + "%" : "-";
+    const kotak = el("div", "", "angka");
+    [["Hadir", n.hadir], ["Terlambat", n.terlambat], ["Izin", n.izin], ["Tidak hadir", n.alpa], ["Kehadiran", persen]].forEach(([label, nilai]) => {
+      const k = el("div", "", "kartu");
+      k.append(el("b", nilai), el("p", label, "info"));
+      kotak.append(k);
+    });
+    isi.replaceChildren(el("h3", "Rekap saya"), kotak, el("h3", "Riwayat"),
+      ...(riwayat.length ? riwayat : [el("p", "Belum ada riwayat.", "info")]));
+  } catch (e) {
+    muat.textContent = "Gagal memuat rekap: " + (e.code || e.message);
+  }
+}
+
+new MutationObserver(() => {
+  const acuan = [...isi.querySelectorAll("button")].find(b => b.textContent === "Absen atau izin");
+  if (!acuan || isi.querySelector("#rekapSaya")) return;
+  const b = el("button", "Rekap saya", "teks");
+  b.type = "button"; b.id = "rekapSaya"; b.onclick = rekapSaya;
+  acuan.after(b);
+}).observe(isi, { childList: true, subtree: true });
+          </script>
