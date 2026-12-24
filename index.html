@@ -786,3 +786,102 @@ new MutationObserver(async () => {
   if (pemilik && keluar.isConnected) keluar.before(tombol("Kelola data", kelola));
 }).observe(isi, { childList: true, subtree: true });
     </script>
+<style>
+:root{color-scheme:dark}
+body{background:#07132B;color:#EEF2F8}
+body::before{display:none}
+.kartu{background:#101F42;border:1px solid #C9D1E333;box-shadow:none;border-radius:16px;backdrop-filter:none}
+.kepala{background:linear-gradient(135deg,#132B5C,#0A1A3A);border:0;border-bottom:2px solid #C9D1E3}
+h1,h3{color:#fff;text-shadow:none}
+.info{color:#B8C4DC}.pesan{color:#FF9B93}.angka b{color:#DCE3F2}
+input,select,textarea{background:#0C1A38;color:#fff;border:1px solid #C9D1E355;border-radius:10px;box-shadow:none}
+button,button.teks{border-radius:10px;box-shadow:none}
+button{background:#DCE3F2;color:#07132B;border:0}
+button.teks{background:transparent;color:#DCE3F2;border:1px solid #C9D1E366}
+#isi{display:flex;flex-direction:column}
+#isi button.menu{text-align:left}
+#isi button.menu::before{content:attr(data-ikon);margin-right:12px}
+#isi button.keluar{order:9;color:#FF9B93;border-color:#FF9B9366;margin-top:24px}
+nav{left:0;right:0;bottom:0;border-radius:0;background:#0A1838;border:0;border-top:1px solid #C9D1E333}
+nav button{background:none;color:#8F9DBA;border:0}
+nav button.aktif{background:#DCE3F21F;color:#fff;box-shadow:none}
+footer{color:#8F9DBA;font-size:.72rem;line-height:1.7}
+.logomobva{display:block;width:100%;max-width:280px;margin:0 auto}
+.kepala .logomobva{width:130px;margin:0 0 12px}
+
+#sambut{position:fixed;inset:0;z-index:50;background:#07132B;overflow:auto;display:flex;flex-direction:column;padding:0 28px 24px;text-align:center}
+#sambut .atas{margin:0 -28px;padding:16vh 28px 10vh;background:linear-gradient(160deg,#16336B,#0C1F47);border-radius:0 0 50% 50%/0 0 18% 18%}
+#sambut h2{font-size:1.15rem;margin-top:22px;letter-spacing:.04em}
+#sambut .bawah{margin:auto auto 0;width:100%;max-width:400px;padding-top:24px}
+#sambut small{display:block;color:#8F9DBA;margin-top:22px;line-height:1.7}
+
+#gerbang .logo{padding:32px 0 8px}
+#gerbang .lambang,#gerbang h1,#gerbang .logo .info{display:none}
+#gerbang h2{text-align:center;margin-top:24px}
+#gerbang .sub{text-align:center;color:#B8C4DC}
+#form{background:#fff;color:#16233F;border:0;border-radius:18px;padding:12px 20px 20px;margin-top:20px}
+#form label{display:block;margin-top:12px;font-size:.9rem;font-weight:600}
+#form input,#form select{background:#EEF1F7;color:#16233F;border:1px solid #D6DCE8;margin-top:6px}
+#form option{background:#fff;color:#16233F}
+#form button.teks{color:#16336B;border:0}
+#form #kirim{background:#16336B;color:#fff;margin-top:16px}
+#form #lihat,#form #lupa{width:auto;padding:8px 0}
+.barisan{display:flex;justify-content:space-between}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const logo = () => Object.assign(new Image(), { src: "logo.png", alt: "MOBVA", className: "logomobva" });
+
+  document.querySelector(".logo").prepend(logo());
+  document.querySelector(".merek").replaceChildren(logo());
+  document.querySelector("footer").innerHTML = "Developer Mobva Utama Group<br>Proudly powered by Managed <b>Ferry Irwansyah</b> (Pendiri MOBVA)";
+
+  const judul = document.createElement("h2"), sub = document.createElement("p");
+  sub.className = "sub";
+  $("form").before(judul, sub);
+  const label = (id, teks) => $(id).insertAdjacentHTML("beforebegin", `<label for="${id}">${teks}</label>`);
+  label("nama", "Nama Pengguna");
+  label("sandi", "Kata Sandi");
+  label("jabatan", "Jabatan");
+  label("kode", "Kode Pendaftaran");
+
+  const baris = document.createElement("div");
+  baris.className = "barisan";
+  baris.innerHTML = '<button type="button" class="teks" id="lupa">Lupa kata sandi?</button>';
+  $("lihat").before(baris);
+  baris.prepend($("lihat"));
+  $("lupa").onclick = () => alert("Silakan hubungi pengurus OSIS. Jangan membuat akun baru agar riwayat Anda tidak hilang.");
+
+  const tulis = () => {
+    const daftar = !$("ekstra").hidden;
+    judul.textContent = daftar ? "Daftar Anggota" : "Selamat Datang!";
+    sub.textContent = daftar ? "Lengkapi data diri Anda" : "Masuk ke akun Anda";
+  };
+  tulis();
+  $("ganti").addEventListener("click", () => setTimeout(tulis));
+
+  document.body.insertAdjacentHTML("beforeend", `<div id="sambut">
+    <div class="atas"><h2>Sistem Digitalisasi Anggota</h2></div>
+    <div class="bawah">
+      <button type="button" id="keMasuk">Masuk</button>
+      <button type="button" class="teks" id="keDaftar">Daftar</button>
+      <small>Developer Mobva Utama Group<br>Proudly powered by Managed Ferry Irwansyah (Pendiri MOBVA)</small>
+    </div></div>`);
+  $("sambut").querySelector(".atas").prepend(logo());
+  const buka = daftar => {
+    if ($("ekstra").hidden === daftar) $("ganti").click();
+    $("sambut").remove();
+  };
+  $("keMasuk").onclick = () => buka(false);
+  $("keDaftar").onclick = () => buka(true);
+
+  const ikon = { "Absen atau izin": "✅", "Rekap saya": "📊", "Kas OSIS": "💰", "Semua pengumuman": "📢", "Kelola pengumuman": "📢", "Rekap kehadiran": "📊", "Persetujuan anggota": "👥", "Riwayat aktivitas": "🕘", "Atur pengurus": "🛡️", "Usulkan pengganti": "🔁", "Kelola data": "🗂️", "Ganti sandi": "🔑" };
+  new MutationObserver(() => {
+    $("isi").querySelectorAll("button").forEach(b => {
+      if (ikon[b.textContent]) { b.classList.add("menu"); b.dataset.ikon = ikon[b.textContent]; }
+      if (b.textContent === "Keluar") b.classList.add("keluar");
+    });
+  }).observe($("isi"), { childList: true, subtree: true });
+})();
+    </script>
