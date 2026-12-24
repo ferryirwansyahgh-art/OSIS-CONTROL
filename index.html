@@ -429,3 +429,103 @@ new MutationObserver(() => {
   acuan.after(b);
 }).observe(isi, { childList: true, subtree: true });
           </script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, addDoc, collection, query, where, writeBatch, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+let db, uid, petugas, saya;
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+const tombol = (teks, aksi, kelas = "teks") => {
+  const b = el("button", teks, kelas); b.type = "button";
+  b.onclick = async () => { b.disabled = true; try { await aksi(); } catch (e) { alert("Gagal: " + (e.code || e.message)); } b.disabled = false; };
+  return b;
+};
+const kartu = (judul, ...baris) => { const k = el("div", "", "kartu"); k.append(el("h3", judul), ...baris.map(t => el("p", t, "info"))); return k; };
+const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+const tgl = w => w ? w.toDate().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "";
+const ambil = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
+const masukan = (contoh, jenis = "text") => { const i = el("input"); i.placeholder = contoh; i.type = jenis; return i; };
+const tunggu = () => { const t = el("p", "Memuat…", "info"); isi.replaceChildren(t); scrollTo(0, 0); return t; };
+const catat = (b, aksi) => b.set(doc(collection(db, "log")), { aksi, oleh: saya, uid, waktu: serverTimestamp() });
+
+async function kas() {
+  db = getFirestore(getApp()); uid = getAuth(getApp()).currentUser.uid;
+  const t = tunggu();
+  petugas = (await getDoc(doc(db, "petugas", uid))).exists();
+  saya = (await getDoc(doc(db, "anggota", uid))).data()?.nama || "Pengurus";
+  const bayarQ = petugas ? collection(db, "kas_bayar") : query(collection(db, "kas_bayar"), where("uid", "==", uid));
+  const [tagihan, bayar, keluar, info] = await Promise.all([
+    ambil(collection(db, "kas_tagihan")), ambil(bayarQ), ambil(collection(db, "kas_keluar")), getDoc(doc(db, "kas_info", "saldo"))
+  ]);
+  if (!t.isConnected) return;
+  const s = info.data() || {};
+  tagihan.sort((a, b) => b.dibuat.seconds - a.dibuat.seconds);
+  keluar.sort((a, b) => b.waktu.seconds - a.waktu.seconds);
+  isi.replaceChildren(kartu("Saldo kas: " + rp((s.masuk || 0) - (s.keluar || 0)), "Masuk " + rp(s.masuk), "Keluar " + rp(s.keluar)));
+
+  let tunggakan = 0;
+  const milik = tagihan.map(g => {
+    const x = bayar.find(b => b.tagihanId === g.id && b.uid === uid);
+    if (!x) tunggakan += g.nominal;
+    return kartu(g.nama, rp(g.nominal), x ? "✅ Lunas, " + tgl(x.tanggal) : "⬜ Belum bayar");
+  });
+  isi.append(el("h3", "Kas saya, tunggakan " + rp(tunggakan)), ...milik);
+
+  if (petugas) {
+    const nama = masukan("Nama tagihan, misal Kas Januari"), nominal = masukan("Nominal, misal 10000", "number");
+    isi.append(el("h3", "Panel bendahara"), nama, nominal, tombol("Buat tagihan", async () => {
+      const n = Math.round(Number(nominal.value));
+      if (!nama.value.trim() || !(n > 0)) return alert("Isi nama dan nominal.");
+      await addDoc(collection(db, "kas_tagihan"), { nama: nama.value.trim(), nominal: n, dibuat: serverTimestamp() });
+      await kas();
+    }, ""));
+    tagihan.forEach(g => isi.append(tombol("Centang: " + g.nama, () => centang(g))));
+    const ket = masukan("Keterangan pengeluaran"), jml = masukan("Jumlah", "number");
+    isi.append(ket, jml, tombol("Catat pengeluaran", async () => {
+      const n = Math.round(Number(jml.value));
+      if (!ket.value.trim() || !n) return alert("Isi keterangan dan jumlah.");
+      if (!confirm("Catat " + rp(n) + "? Catatan tidak bisa dihapus.")) return;
+      const b = writeBatch(db);
+      b.set(doc(collection(db, "kas_keluar")), { keterangan: ket.value.trim(), jumlah: n, oleh: saya, waktu: serverTimestamp() });
+      b.set(doc(db, "kas_info", "saldo"), { keluar: increment(n) }, { merge: true });
+      await b.commit(); await kas();
+    }, ""));
+  }
+  isi.append(el("h3", "Pengeluaran"), ...keluar.map(k => kartu(rp(k.jumlah), k.keterangan, tgl(k.waktu) + " oleh " + k.oleh)));
+}
+
+async function centang(g) {
+  const t = tunggu();
+  const [orang, bayar] = await Promise.all([
+    ambil(query(collection(db, "anggota"), where("status", "==", "disetujui"))),
+    ambil(query(collection(db, "kas_bayar"), where("tagihanId", "==", g.id)))
+  ]);
+  if (!t.isConnected) return;
+  orang.sort((a, b) => a.nama.localeCompare(b.nama));
+  const pesan = "Pengingat: " + g.nama + " sebesar " + rp(g.nominal) + ". Yang belum bayar, mohon segera ke bendahara. Cek status di aplikasi MOBVA.";
+  isi.replaceChildren(el("h3", g.nama + " (" + rp(g.nominal) + ")"), el("p", "Sudah bayar " + bayar.length + " orang", "info"),
+    tombol("Kembali", kas),
+    tombol("Ingatkan lewat WhatsApp", () => { location.href = "https://wa.me/?text=" + encodeURIComponent(pesan); }, ""));
+  orang.forEach(o => {
+    const id = g.id + "_" + o.id, x = bayar.find(b => b.id === id);
+    isi.append(tombol((x ? "✅ " : "⬜ ") + o.nama + (x ? " • " + tgl(x.tanggal) + " oleh " + x.oleh : ""), async () => {
+      if (x && !confirm("Batalkan pembayaran " + o.nama + "?")) return;
+      const b = writeBatch(db), ref = doc(db, "kas_bayar", id);
+      if (x) b.delete(ref);
+      else b.set(ref, { tagihanId: g.id, uid: o.id, nominal: g.nominal, oleh: saya, tanggal: serverTimestamp() });
+      b.set(doc(db, "kas_info", "saldo"), { masuk: increment(x ? -x.nominal : g.nominal) }, { merge: true });
+      catat(b, "Kas " + g.nama + ", " + o.nama + ": " + (x ? "dibatalkan" : "lunas"));
+      await b.commit(); await centang(g);
+    }));
+  });
+}
+
+new MutationObserver(() => {
+  const acuan = [...isi.querySelectorAll("button")].find(b => b.textContent === "Absen atau izin");
+  if (!acuan || isi.querySelector("#kas")) return;
+  const b = tombol("Kas OSIS", kas); b.id = "kas";
+  acuan.after(b);
+}).observe(isi, { childList: true, subtree: true });
+  </script>
