@@ -1195,3 +1195,1200 @@ img.smart{display:block;mix-blend-mode:screen}
   });
 })();
 </script>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOBVA</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#031B52">
+<meta name="apple-mobile-web-app-title" content="MOBVA">
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@800&display=swap");
+*{box-sizing:border-box;margin:0}
+body{background:#F2F6FF;color:#08215A;font:16px/1.5 system-ui,sans-serif}
+.wadah{max-width:440px;margin:auto;padding:0 18px 100px}
+.kepala{margin:0 -18px 18px;padding:28px 24px 34px;background:linear-gradient(135deg,#031B52,#0A5BE8);color:#fff;border-radius:0 0 32px 32px}
+.logo{text-align:center;padding:48px 0 16px}
+.lambang{width:100px;height:100px;margin:auto;border-radius:32px;border:3px solid #F2B731;background:linear-gradient(135deg,#1F7BFF,#031B52);color:#fff;font:800 42px/94px Unbounded,system-ui}
+h1,.merek{font-family:Unbounded,system-ui;letter-spacing:.14em}
+h1{margin-top:18px;color:#0A45B8}
+.merek{font-size:.75rem;color:#FFD267}
+h3{margin-bottom:4px}
+input,select,textarea,button{width:100%;font:inherit;padding:14px 16px;border-radius:16px;border:1px solid #C9D9F8;background:#fff;color:#08215A;margin-top:10px}
+button{border:0;background:linear-gradient(135deg,#1068FF,#0646C4);color:#fff;font-weight:700}
+button.teks{background:#fff;color:#0A55DA;border:1px solid #C9D9F8}
+.kartu{background:#fff;border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:0 6px 20px #123A8014;overflow-wrap:anywhere}
+.info{color:#5B6B95;font-size:.9rem;white-space:pre-line}
+.lencana{display:inline-block;padding:3px 12px;border-radius:99px;background:#E3EDFF;color:#0A45B8;font-size:.75rem;font-weight:700;margin-top:8px}
+.menunggu{background:#FFF1CC;color:#7A5200}.hadir,.disetujui{background:#DDF5E4;color:#14622F}.ditolak,.dibekukan{background:#FFE1DE;color:#A1231B}
+.angka{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.angka .kartu{text-align:center;padding:12px}.angka b{font-size:1.6rem;display:block}
+.pesan{color:#B3261E;margin-top:12px;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;box-shadow:0 -6px 20px #123A8020;padding:6px}
+nav button{background:none;color:#5B6B95;margin:0;font-size:.78rem;padding:10px 2px}
+nav button.aktif{background:#E3EDFF;color:#0A45B8}
+footer{text-align:center;color:#0A55DA;font-size:.8rem;margin-top:28px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wadah">
+<section id="gerbang">
+  <div class="logo"><div class="lambang">M</div><h1>MOBVA</h1><p class="info">Smart Organization System</p></div>
+  <form id="form">
+    <input id="nama" placeholder="Nama lengkap" required>
+    <input id="sandi" type="password" placeholder="Kata sandi (min. 6)" minlength="6" required>
+    <div id="ekstra" hidden>
+      <select id="jabatan"><option>Anggota OSIS</option><option>Ketua OSIS</option><option>Wakil Ketua</option><option>Sekretaris</option><option>Bendahara</option><option>Pengurus Inti</option><option>Pembina OSIS</option></select>
+      <input id="kode" type="password" placeholder="Kode dari pengurus">
+    </div>
+    <button type="button" class="teks" id="lihat">Lihat kata sandi</button>
+    <button id="kirim">Masuk</button>
+    <button type="button" class="teks" id="ganti">Belum punya akun? Daftar</button>
+  </form>
+  <p class="pesan" id="pesan"></p>
+</section>
+<main id="app" hidden>
+  <header class="kepala"><p class="merek">✦ MOBVA</p><h2 id="halo"></h2><p id="peran"></p></header>
+  <div id="isi"></div>
+  <nav><button data-h="beranda">Beranda</button><button data-h="absensi">Absensi</button><button data-h="agenda">Agenda</button><button data-h="program">Program</button><button data-h="profil">Profil</button></nav>
+</main>
+<footer>Powered by <b>FERRY IRWANSYAH</b></footer>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const app=initializeApp({apiKey:"AIzaSyBNmlQmcYd8fqyTfUgKT7hQL5q73ydJ2TA",authDomain:"osis-control.firebaseapp.com",projectId:"osis-control",appId:"1:977271312468:web:bff65e70138ae3a7c81dc1"});
+const auth=getAuth(app), db=getFirestore(app), $=id=>document.getElementById(id);
+const skema={
+  agenda:[["nama","Nama kegiatan"],["tanggal","Tanggal","date"],["waktu","Waktu","time"],["lokasi","Lokasi"],["pj","Penanggung jawab"],["divisi","Divisi"],["deskripsi","Deskripsi"]],
+  program:[["nama","Nama program"],["divisi","Divisi"],["status","Status"],["deskripsi","Deskripsi"]],
+  pengumuman:[["nama","Judul"],["tanggal","Tanggal","date"],["deskripsi","Isi"]]
+};
+let daftar=false, petugas=false, saya={}, uid, stop=[], halaman="";
+
+function el(tag,teks="",kelas=""){const e=document.createElement(tag);e.textContent=teks;e.className=kelas;return e}
+function tombol(teks,aksi,kelas="teks"){const b=el("button",teks,kelas);b.type="button";b.onclick=async()=>{b.disabled=true;try{await aksi()}catch(e){alert("Gagal: "+(e.code||e.message))}b.disabled=false};return b}
+function kartu(judul,...baris){const k=el("div","","kartu");if(judul)k.append(el("h3",judul));baris.forEach(t=>k.append(el("p",t,"info")));return k}
+const lencana=s=>el("span",s.toUpperCase(),"lencana "+s);
+const hariIni=()=>new Date().toLocaleDateString("sv");
+const jam=w=>w?w.toDate().toTimeString().slice(0,5):"…";
+const isiDok=s=>s.docs.map(x=>({id:x.id,ref:x.ref,...x.data()}));
+const ambil=async n=>isiDok(await getDocs(collection(db,n)));
+const gagal=e=>alert("Gagal memuat: "+e.code);
+const pantau=(q,f)=>stop.push(onSnapshot(q,s=>f(isiDok(s)),gagal));
+const catat=aksi=>addDoc(collection(db,"log"),{aksi,oleh:saya.nama,uid,waktu:serverTimestamp()});
+
+$("lihat").onclick=()=>$("sandi").type=$("sandi").type==="password"?"text":"password";
+$("ganti").onclick=()=>{daftar=!daftar;$("ekstra").hidden=!daftar;$("kirim").textContent=daftar?"Daftar":"Masuk";$("ganti").textContent=daftar?"Sudah punya akun? Masuk":"Belum punya akun? Daftar"};
+$("form").onsubmit=async e=>{
+  e.preventDefault();
+  const nama=$("nama").value.trim(), sandi=$("sandi").value;
+  const email=nama.toLowerCase().replace(/[^a-z0-9]/g,"")+"@osis.app";
+  $("kirim").disabled=true;$("pesan").textContent="Memproses…";
+  try{
+    if(daftar){
+      const {user}=await createUserWithEmailAndPassword(auth,email,sandi);
+      try{await setDoc(doc(db,"anggota",user.uid),{nama,jabatan:$("jabatan").value,status:"menunggu",kode:$("kode").value.trim()})}
+      catch(err){await user.delete();throw err}
+    }else await signInWithEmailAndPassword(auth,email,sandi);
+    await muat();
+  }catch(err){
+    $("pesan").textContent={"auth/email-already-in-use":"Nama ini sudah terdaftar.","auth/invalid-credential":"Nama atau kata sandi salah.","auth/too-many-requests":"Terlalu banyak percobaan. Coba lagi nanti.","permission-denied":"Kode dari pengurus salah."}[err.code]||"Gagal: "+err.code;
+  }
+  $("kirim").disabled=false;
+};
+
+async function muat(){
+  uid=auth.currentUser.uid;
+  petugas=(await getDoc(doc(db,"petugas",uid))).exists();
+  const a=await getDoc(doc(db,"anggota",uid));
+  saya=a.exists()?a.data():{nama:"Pengurus",jabatan:"Petugas"};
+  if(!petugas&&saya.status!=="disetujui"){
+    $("pesan").textContent=saya.status==="dibekukan"?"Akun Anda dibekukan. Hubungi pengurus.":"Menunggu persetujuan pengurus.";return;
+  }
+  if(!petugas)onSnapshot(doc(db,"anggota",uid),s=>{if(s.data()?.status!=="disetujui")location.reload()});
+  $("gerbang").hidden=true;$("app").hidden=false;
+  $("halo").textContent="Halo, "+saya.nama+"!";$("peran").textContent=saya.jabatan;
+  buka("beranda");diam();
+}
+
+let pewaktu;
+function diam(){clearTimeout(pewaktu);pewaktu=setTimeout(()=>auth.currentUser&&location.reload(),300000)}
+["pointerdown","keydown","scroll"].forEach(n=>addEventListener(n,diam));
+
+function bersih(h){
+  stop.forEach(s=>s());stop=[];halaman=h;scrollTo(0,0);
+  document.querySelectorAll("nav button").forEach(b=>b.className=b.dataset.h===h?"aktif":"");
+  $("isi").replaceChildren();
+}
+function buka(h){
+  bersih(h);
+  if(h==="beranda")beranda().catch(gagal);
+  else if(h==="absensi")absensi().catch(gagal);
+  else if(h==="profil"){
+    $("isi").append(kartu(saya.nama,saya.jabatan),tombol("Rekap kehadiran",rekap,""));
+    if(petugas)$("isi").append(tombol("Persetujuan anggota",()=>buka("anggota")),tombol("Riwayat aktivitas",riwayat));
+    $("isi").append(tombol("Keluar",async()=>{await signOut(auth);location.reload()}));
+  }else daftarData(h);
+}
+
+async function beranda(){
+  const [info,agenda]=await Promise.all([ambil("pengumuman"),ambil("agenda")]);
+  let angka;
+  if(petugas){
+    const [o,a]=await Promise.all([ambil("anggota"),ambil("absensi")]);
+    angka=[["Anggota aktif",o.filter(x=>x.status==="disetujui").length],["Akun menunggu",o.filter(x=>x.status==="menunggu").length],["Absen/izin menunggu",a.filter(x=>x.status==="menunggu").length]];
+  }
+  if(halaman!=="beranda")return;
+  if(angka){const g=el("div","","angka");angka.forEach(([l,n])=>{const k=kartu("",l);k.prepend(el("b",n));g.append(k)});$("isi").append(g)}
+  const next=agenda.filter(a=>a.tanggal>=hariIni()).sort((a,b)=>(a.tanggal+a.waktu).localeCompare(b.tanggal+b.waktu))[0];
+  $("isi").append(next?kartu("Agenda terdekat: "+next.nama,next.tanggal+" • "+next.waktu,next.lokasi||""):kartu("Agenda terdekat","Belum ada."));
+  info.sort((a,b)=>(b.tanggal||"").localeCompare(a.tanggal||"")).slice(0,3).forEach(p=>$("isi").append(kartu("📢 "+p.nama,p.deskripsi||"")));
+  $("isi").append(tombol("Absen atau izin",()=>buka("absensi"),""),tombol(petugas?"Kelola pengumuman":"Semua pengumuman",()=>buka("pengumuman")));
+}
+
+function daftarData(h){
+  const list=el("div");
+  if(petugas&&skema[h])$("isi").append(tombol("Tambah data",()=>isian(h),""));
+  $("isi").append(list);
+  pantau(collection(db,h),data=>{
+    list.replaceChildren();
+    if(!data.length)list.append(kartu("","Belum ada data."));
+    data.sort((a,b)=>((a.tanggal||"")+a.nama).localeCompare((b.tanggal||"")+b.nama)).forEach(d=>{
+      const k=kartu(d.nama);
+      if(h==="anggota"){
+        const ubah=async s=>{await updateDoc(d.ref,{status:s});await catat(d.nama+": "+s)};
+        k.append(el("p",d.jabatan,"info"),lencana(d.status));
+        if(d.status!=="disetujui")k.append(tombol("Setujui",()=>ubah("disetujui"),""));
+        else k.append(tombol("Bekukan",()=>confirm("Bekukan "+d.nama+"?")&&ubah("dibekukan")));
+        k.append(tombol("Hapus",async()=>{if(confirm("Hapus permanen "+d.nama+"?")){await deleteDoc(d.ref);await catat(d.nama+": dihapus")}}));
+      }else{
+        skema[h].slice(1).forEach(([f,label])=>{if(d[f])k.append(el("p",label+":"+(f==="deskripsi"?"\n":" ")+d[f],"info"))});
+        if(petugas)k.append(tombol("Ubah",()=>isian(h,d.ref,d)),tombol("Hapus",()=>confirm("Hapus "+d.nama+"?")&&deleteDoc(d.ref)));
+      }
+      list.append(k);
+    });
+  });
+}
+
+function isian(h,ref,d={}){
+  const f=el("form","","kartu");
+  skema[h].forEach(([n,label,jenis="text"])=>{
+    const panjang=n==="deskripsi", i=el(panjang?"textarea":"input");
+    if(panjang)i.rows=10;else i.type=jenis;
+    i.name=n;i.value=d[n]||"";i.required=["nama","tanggal","waktu"].includes(n);
+    f.append(el("p",label),i);
+  });
+  f.append(el("button","Simpan"),tombol("Batal",()=>buka(h)));
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const data=Object.fromEntries(new FormData(f));
+    try{ref?await setDoc(ref,data):await addDoc(collection(db,h),data);buka(h)}
+    catch(err){alert("Gagal menyimpan: "+err.code)}
+  };
+  $("isi").replaceChildren(f);
+}
+
+const kirimAbsen=(a,jenis,isi)=>setDoc(doc(db,"absensi",a.id+"_"+uid),{agendaId:a.id,kegiatan:a.nama,uid,nama:saya.nama,jabatan:saya.jabatan,jenis,status:"menunggu",waktu:serverTimestamp(),...isi});
+
+function formIzin(a){
+  const f=el("form","","kartu"), pilih=el("select"), ket=el("textarea");
+  ["Sakit","Acara keluarga","Alasan lain"].forEach(t=>pilih.append(el("option",t)));
+  ket.placeholder="Keterangan";ket.rows=4;ket.maxLength=300;
+  f.append(el("h3","Izin: "+a.nama),pilih,ket,el("button","Kirim izin"),tombol("Batal",()=>buka("absensi")));
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const t=ket.value.trim();
+    if(pilih.value==="Alasan lain"&&!t)return alert("Tulis alasan Anda.");
+    try{await kirimAbsen(a,"izin",{alasan:pilih.value+(t?": "+t:"")});buka("absensi")}
+    catch(err){alert("Gagal: "+err.code)}
+  };
+  $("isi").replaceChildren(f);
+}
+
+async function absensi(){
+  const semua=await ambil("agenda");
+  if(halaman!=="absensi")return;
+  const agenda=semua.filter(a=>a.tanggal>=hariIni()).sort((a,b)=>(a.tanggal+a.waktu).localeCompare(b.tanggal+b.waktu));
+  const milik=el("div"), antre=el("div");
+  $("isi").append(milik,antre);
+  pantau(query(collection(db,"absensi"),where("uid","==",uid)),data=>{
+    milik.replaceChildren(el("h3","Kehadiran saya"));
+    if(!agenda.length)milik.append(kartu("","Belum ada kegiatan."));
+    agenda.forEach(a=>{
+      const k=kartu(a.nama,a.tanggal+" • "+a.waktu), ada=data.find(x=>x.agendaId===a.id);
+      if(ada){k.append(lencana(ada.status));if(ada.alasan)k.append(el("p",ada.alasan,"info"))}
+      else{
+        if(a.tanggal===hariIni())k.append(tombol("Absen hadir",()=>{const kode=(prompt("Kode absen 6 angka dari pengurus:")||"").trim();if(kode)return kirimAbsen(a,"hadir",{kode}).catch(()=>alert("Kode salah atau sudah kedaluwarsa."))},""));
+        k.append(tombol("Ajukan izin",()=>formIzin(a)));
+      }
+      milik.append(k);
+    });
+  });
+  if(!petugas)return;
+  const panel=el("div"), list=el("div");
+  antre.append(el("h3","Panel pengurus"),panel,list);
+  agenda.filter(a=>a.tanggal===hariIni()).forEach(a=>{
+    const k=kartu(a.nama), tampil=el("p","","info");
+    k.append(tampil,tombol("Buat kode absen",async()=>{
+      const kode=String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+      const sampai=new Date(Date.now()+300000);
+      await setDoc(doc(db,"kodeabsen",a.id),{kode,sampai});
+      tampil.textContent="Kode: "+kode+"\nBerlaku sampai "+sampai.toTimeString().slice(0,5);
+    },""));
+    panel.append(k);
+  });
+  pantau(collection(db,"absensi"),data=>{
+    const tampil=data.filter(d=>d.status==="menunggu"||agenda.some(a=>a.id===d.agendaId));
+    tampil.sort((a,b)=>(a.status!=="menunggu")-(b.status!=="menunggu"));
+    list.replaceChildren();
+    if(!tampil.length)list.append(kartu("","Belum ada permintaan."));
+    tampil.forEach(d=>{
+      const k=kartu(d.nama,d.jabatan+" • "+d.kegiatan+" • "+jam(d.waktu),d.alasan||"Hadir di lokasi");
+      k.append(lencana(d.status));
+      const putus=async s=>{await updateDoc(d.ref,{status:s,oleh:saya.nama});await catat(d.nama+" ("+d.kegiatan+"): "+s)};
+      if(d.status==="menunggu"){
+        const a=semua.find(x=>x.id===d.agendaId);
+        k.append(tombol(d.jenis==="izin"?"Setujui izin":"Setuju hadir",()=>putus(d.jenis==="izin"?"izin":a&&jam(d.waktu)>a.waktu?"terlambat":"hadir"),""),tombol("Tolak",()=>putus("ditolak")));
+      }else k.append(tombol("Batalkan keputusan",async()=>{if(confirm("Hapus data ini supaya bisa diajukan ulang?")){await deleteDoc(d.ref);await catat(d.nama+" ("+d.kegiatan+"): dibatalkan")}}));
+      list.append(k);
+    });
+  });
+}
+
+async function riwayat(){
+  bersih("riwayat");
+  const data=await ambil("log");
+  if(halaman!=="riwayat")return;
+  data.sort((a,b)=>b.waktu.seconds-a.waktu.seconds);
+  $("isi").append(el("h3","Riwayat aktivitas"),...data.slice(0,50).map(d=>kartu("",d.aksi,"oleh "+d.oleh+" • "+d.waktu.toDate().toLocaleString("id-ID"))));
+}
+
+async function rekap(){
+  bersih("rekap");
+  const agenda=await ambil("agenda");
+  const absen=petugas?await ambil("absensi"):isiDok(await getDocs(query(collection(db,"absensi"),where("uid","==",uid))));
+  const orang=petugas?(await ambil("anggota")).filter(a=>a.status==="disetujui"):[{...saya,id:uid}];
+  if(halaman!=="rekap")return;
+  const baris=orang.map(o=>{
+    let h=0,t=0,i=0,x=0;
+    agenda.forEach(g=>{
+      const s=absen.find(a=>a.uid===o.id&&a.agendaId===g.id)?.status;
+      if(s==="hadir")h++;else if(s==="terlambat")t++;else if(s==="izin")i++;else if(g.tanggal<hariIni())x++;
+    });
+    const n=h+t+i+x;
+    return [o.nama,o.jabatan,h,t,i,x,n?Math.round((h+t)/n*100)+"%":"-"];
+  });
+  $("isi").append(el("h3","Rekap kehadiran"),...baris.map(b=>kartu(b[0],b[1],"Hadir "+b[2]+" • Terlambat "+b[3]+" • Izin "+b[4]+" • Tidak hadir "+b[5],"Persentase hadir: "+b[6])));
+  if(petugas)$("isi").append(tombol("Unduh Excel (CSV)",()=>{
+    const q=v=>'"'+String(v).replace(/^[=+\-@](?=.)/,"'$&").replace(/"/g,'""')+'"';
+    const csv=[["Nama","Jabatan","Hadir","Terlambat","Izin","Tidak Hadir","Persentase"],...baris].map(r=>r.map(q).join(";")).join("\n");
+    const a=el("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="rekap-mobva.csv";a.click();
+  },""));
+}
+
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>buka(b.dataset.h));
+await auth.authStateReady();
+await signOut(auth);
+</script>
+</body>
+</html>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(()=>{
+const isi=document.getElementById("isi");
+
+async function pindai(tombolHadir){
+  const layar=document.createElement("div");
+  layar.style.cssText="position:fixed;inset:0;z-index:99;background:#031B52;padding:24px;overflow:auto";
+  const kotak=document.createElement("div");
+  kotak.id="pemindai";
+  const tutup=document.createElement("button");
+  tutup.textContent="Tutup kamera";
+  layar.append(kotak,tutup);
+  document.body.append(layar);
+  const s=new Html5Qrcode("pemindai");
+  let selesai=false;
+  const berhenti=async()=>{selesai=true;try{await s.stop()}catch(e){}layar.remove()};
+  tutup.onclick=berhenti;
+  try{
+    await s.start({facingMode:"environment"},{fps:10,qrbox:220},async teks=>{
+      const cocok=teks.match(/^MOBVA:(\d{6})$/);
+      if(!cocok||selesai)return;
+      await berhenti();
+      const asli=window.prompt;
+      window.prompt=()=>cocok[1];
+      tombolHadir.click();
+      window.prompt=asli;
+    });
+  }catch(e){
+    layar.remove();
+    alert("Kamera tidak bisa dibuka. Izinkan kamera di browser.");
+  }
+}
+
+function periksa(){
+  isi.querySelectorAll("button").forEach(b=>{
+    if(b.textContent!=="Absen hadir"||b.dataset.qr)return;
+    b.dataset.qr="1";
+    const q=document.createElement("button");
+    q.type="button";q.textContent="Pindai QR";
+    q.onclick=()=>pindai(b);
+    b.before(q);
+  });
+  isi.querySelectorAll("p.info").forEach(p=>{
+    const cocok=p.textContent.match(/^Kode: (\d{6})/);
+    if(!cocok||p.dataset.qr===cocok[1])return;
+    p.dataset.qr=cocok[1];
+    p.parentElement.querySelector("img")?.remove();
+    const qr=qrcode(0,"M");
+    qr.addData("MOBVA:"+cocok[1]);
+    qr.make();
+    const g=document.createElement("img");
+    g.src=qr.createDataURL(8,16);
+    g.alt="Kode QR absen";
+    g.style.cssText="display:block;width:100%;max-width:260px;margin:12px auto";
+    p.after(g);
+    setTimeout(()=>g.remove(),300000);
+  });
+}
+new MutationObserver(periksa).observe(isi,{childList:true,subtree:true});
+})();
+               </script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+const el = (tag, teks = "", kelas = "") => {
+  const e = document.createElement(tag);
+  e.textContent = teks; e.className = kelas; return e;
+};
+
+async function rekapSaya() {
+  const app = getApp(), db = getFirestore(app), uid = getAuth(app).currentUser.uid;
+  const muat = el("p", "Memuat rekap…", "info");
+  isi.replaceChildren(muat);
+  scrollTo(0, 0);
+  try {
+    const [g, a] = await Promise.all([
+      getDocs(collection(db, "agenda")),
+      getDocs(query(collection(db, "absensi"), where("uid", "==", uid)))
+    ]);
+    if (!muat.isConnected) return;
+    const absen = a.docs.map(d => d.data());
+    const hariIni = new Date().toLocaleDateString("sv");
+    const n = { hadir: 0, terlambat: 0, izin: 0, alpa: 0 };
+    const riwayat = [];
+    g.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((x, y) => y.tanggal.localeCompare(x.tanggal))
+      .forEach(k => {
+        const data = absen.find(x => x.agendaId === k.id);
+        const s = data?.status;
+        if (s === "hadir" || s === "terlambat" || s === "izin") n[s]++;
+        else if (k.tanggal < hariIni) n.alpa++;
+        else if (!data) return;
+        const status = s || "tidak hadir";
+        const kartu = el("div", "", "kartu");
+        const warna = { terlambat: "menunggu", izin: "disetujui", "tidak hadir": "ditolak" }[status] || status;
+        kartu.append(el("h3", k.nama), el("p", k.tanggal, "info"), el("span", status.toUpperCase(), "lencana " + warna));
+        if (data?.alasan) kartu.append(el("p", "Keterangan: " + data.alasan, "info"));
+        riwayat.push(kartu);
+      });
+    const total = n.hadir + n.terlambat + n.izin + n.alpa;
+    const persen = total ? Math.round((n.hadir + n.terlambat) / total * 100) + "%" : "-";
+    const kotak = el("div", "", "angka");
+    [["Hadir", n.hadir], ["Terlambat", n.terlambat], ["Izin", n.izin], ["Tidak hadir", n.alpa], ["Kehadiran", persen]].forEach(([label, nilai]) => {
+      const k = el("div", "", "kartu");
+      k.append(el("b", nilai), el("p", label, "info"));
+      kotak.append(k);
+    });
+    isi.replaceChildren(el("h3", "Rekap saya"), kotak, el("h3", "Riwayat"),
+      ...(riwayat.length ? riwayat : [el("p", "Belum ada riwayat.", "info")]));
+  } catch (e) {
+    muat.textContent = "Gagal memuat rekap: " + (e.code || e.message);
+  }
+}
+
+new MutationObserver(() => {
+  const acuan = [...isi.querySelectorAll("button")].find(b => b.textContent === "Absen atau izin");
+  if (!acuan || isi.querySelector("#rekapSaya")) return;
+  const b = el("button", "Rekap saya", "teks");
+  b.type = "button"; b.id = "rekapSaya"; b.onclick = rekapSaya;
+  acuan.after(b);
+}).observe(isi, { childList: true, subtree: true });
+          </script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, addDoc, collection, query, where, writeBatch, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+let db, uid, petugas, saya;
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+const tombol = (teks, aksi, kelas = "teks") => {
+  const b = el("button", teks, kelas); b.type = "button";
+  b.onclick = async () => { b.disabled = true; try { await aksi(); } catch (e) { alert("Gagal: " + (e.code || e.message)); } b.disabled = false; };
+  return b;
+};
+const kartu = (judul, ...baris) => { const k = el("div", "", "kartu"); k.append(el("h3", judul), ...baris.map(t => el("p", t, "info"))); return k; };
+const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+const tgl = w => w ? w.toDate().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }) : "";
+const ambil = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
+const masukan = (contoh, jenis = "text") => { const i = el("input"); i.placeholder = contoh; i.type = jenis; return i; };
+const tunggu = () => { const t = el("p", "Memuat…", "info"); isi.replaceChildren(t); scrollTo(0, 0); return t; };
+const catat = (b, aksi) => b.set(doc(collection(db, "log")), { aksi, oleh: saya, uid, waktu: serverTimestamp() });
+
+async function kas() {
+  db = getFirestore(getApp()); uid = getAuth(getApp()).currentUser.uid;
+  const t = tunggu();
+  petugas = (await getDoc(doc(db, "petugas", uid))).exists();
+  saya = (await getDoc(doc(db, "anggota", uid))).data()?.nama || "Pengurus";
+  const bayarQ = petugas ? collection(db, "kas_bayar") : query(collection(db, "kas_bayar"), where("uid", "==", uid));
+  const [tagihan, bayar, keluar, info] = await Promise.all([
+    ambil(collection(db, "kas_tagihan")), ambil(bayarQ), ambil(collection(db, "kas_keluar")), getDoc(doc(db, "kas_info", "saldo"))
+  ]);
+  if (!t.isConnected) return;
+  const s = info.data() || {};
+  tagihan.sort((a, b) => b.dibuat.seconds - a.dibuat.seconds);
+  keluar.sort((a, b) => b.waktu.seconds - a.waktu.seconds);
+  isi.replaceChildren(kartu("Saldo kas: " + rp((s.masuk || 0) - (s.keluar || 0)), "Masuk " + rp(s.masuk), "Keluar " + rp(s.keluar)));
+
+  let tunggakan = 0;
+  const milik = tagihan.map(g => {
+    const x = bayar.find(b => b.tagihanId === g.id && b.uid === uid);
+    if (!x) tunggakan += g.nominal;
+    return kartu(g.nama, rp(g.nominal), x ? "✅ Lunas, " + tgl(x.tanggal) : "⬜ Belum bayar");
+  });
+  isi.append(el("h3", "Kas saya, tunggakan " + rp(tunggakan)), ...milik);
+
+  if (petugas) {
+    const nama = masukan("Nama tagihan, misal Kas Januari"), nominal = masukan("Nominal, misal 10000", "number");
+    isi.append(el("h3", "Panel bendahara"), nama, nominal, tombol("Buat tagihan", async () => {
+      const n = Math.round(Number(nominal.value));
+      if (!nama.value.trim() || !(n > 0)) return alert("Isi nama dan nominal.");
+      await addDoc(collection(db, "kas_tagihan"), { nama: nama.value.trim(), nominal: n, dibuat: serverTimestamp() });
+      await kas();
+    }, ""));
+    tagihan.forEach(g => isi.append(tombol("Centang: " + g.nama, () => centang(g))));
+    const ket = masukan("Keterangan pengeluaran"), jml = masukan("Jumlah", "number");
+    isi.append(ket, jml, tombol("Catat pengeluaran", async () => {
+      const n = Math.round(Number(jml.value));
+      if (!ket.value.trim() || !n) return alert("Isi keterangan dan jumlah.");
+      if (!confirm("Catat " + rp(n) + "? Catatan tidak bisa dihapus.")) return;
+      const b = writeBatch(db);
+      b.set(doc(collection(db, "kas_keluar")), { keterangan: ket.value.trim(), jumlah: n, oleh: saya, waktu: serverTimestamp() });
+      b.set(doc(db, "kas_info", "saldo"), { keluar: increment(n) }, { merge: true });
+      await b.commit(); await kas();
+    }, ""));
+  }
+  isi.append(el("h3", "Pengeluaran"), ...keluar.map(k => kartu(rp(k.jumlah), k.keterangan, tgl(k.waktu) + " oleh " + k.oleh)));
+}
+
+async function centang(g) {
+  const t = tunggu();
+  const [orang, bayar] = await Promise.all([
+    ambil(query(collection(db, "anggota"), where("status", "==", "disetujui"))),
+    ambil(query(collection(db, "kas_bayar"), where("tagihanId", "==", g.id)))
+  ]);
+  if (!t.isConnected) return;
+  orang.sort((a, b) => a.nama.localeCompare(b.nama));
+  const pesan = "Pengingat: " + g.nama + " sebesar " + rp(g.nominal) + ". Yang belum bayar, mohon segera ke bendahara. Cek status di aplikasi MOBVA.";
+  isi.replaceChildren(el("h3", g.nama + " (" + rp(g.nominal) + ")"), el("p", "Sudah bayar " + bayar.length + " orang", "info"),
+    tombol("Kembali", kas),
+    tombol("Ingatkan lewat WhatsApp", () => { location.href = "https://wa.me/?text=" + encodeURIComponent(pesan); }, ""));
+  orang.forEach(o => {
+    const id = g.id + "_" + o.id, x = bayar.find(b => b.id === id);
+    isi.append(tombol((x ? "✅ " : "⬜ ") + o.nama + (x ? " • " + tgl(x.tanggal) + " oleh " + x.oleh : ""), async () => {
+      if (x && !confirm("Batalkan pembayaran " + o.nama + "?")) return;
+      const b = writeBatch(db), ref = doc(db, "kas_bayar", id);
+      if (x) b.delete(ref);
+      else b.set(ref, { tagihanId: g.id, uid: o.id, nominal: g.nominal, oleh: saya, tanggal: serverTimestamp() });
+      b.set(doc(db, "kas_info", "saldo"), { masuk: increment(x ? -x.nominal : g.nominal) }, { merge: true });
+      catat(b, "Kas " + g.nama + ", " + o.nama + ": " + (x ? "dibatalkan" : "lunas"));
+      await b.commit(); await centang(g);
+    }));
+  });
+}
+
+new MutationObserver(() => {
+  const acuan = [...isi.querySelectorAll("button")].find(b => b.textContent === "Absen atau izin");
+  if (!acuan || isi.querySelector("#kas")) return;
+  const b = tombol("Kas OSIS", kas); b.id = "kas";
+  acuan.after(b);
+}).observe(isi, { childList: true, subtree: true });
+  </script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+const isi = document.getElementById("isi");
+const buat = (tag, teks, sifat = {}) => Object.assign(document.createElement(tag), { textContent: teks }, sifat);
+
+function form() {
+  const lama = buat("input", "", { type: "password", placeholder: "Sandi lama" });
+  const baru = buat("input", "", { type: "password", placeholder: "Sandi baru (min. 6)" });
+  const ulang = buat("input", "", { type: "password", placeholder: "Ulangi sandi baru" });
+  const simpan = buat("button", "Simpan sandi", { type: "button" });
+  simpan.onclick = async () => {
+    if (baru.value.length < 6) return alert("Sandi baru minimal 6 karakter.");
+    if (baru.value !== ulang.value) return alert("Ulangan sandi tidak sama.");
+    simpan.disabled = true;
+    try {
+      const user = getAuth(getApp()).currentUser;
+      await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, lama.value));
+      await updatePassword(user, baru.value);
+      alert("Sandi berhasil diganti.");
+      lama.value = baru.value = ulang.value = "";
+    } catch (e) {
+      alert(e.code === "auth/invalid-credential" ? "Sandi lama salah." : "Gagal: " + e.code);
+    }
+    simpan.disabled = false;
+  };
+  isi.replaceChildren(buat("h3", "Ganti sandi"), lama, baru, ulang, simpan);
+}
+
+new MutationObserver(() => {
+  const keluar = [...isi.querySelectorAll("button")].find(b => b.textContent === "Keluar");
+  if (!keluar || isi.querySelector("#sandiBaru")) return;
+  keluar.before(buat("button", "Ganti sandi", { type: "button", id: "sandiBaru", className: "teks", onclick: form }));
+}).observe(isi, { childList: true, subtree: true });
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+const db = () => getFirestore(getApp());
+const uid = () => getAuth(getApp()).currentUser.uid;
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+const tombol = (teks, aksi, kelas = "teks") => {
+  const b = el("button", teks, kelas); b.type = "button";
+  b.onclick = async () => { b.disabled = true; try { await aksi(); } catch (e) { alert("Gagal: " + (e.code || e.message)); } b.disabled = false; };
+  return b;
+};
+const ambil = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
+
+async function atur(pemilik) {
+  const t = el("p", "Memuat…", "info");
+  isi.replaceChildren(t);
+  const orang = (await ambil(query(collection(db(), "anggota"), where("status", "==", "disetujui"))))
+    .sort((a, b) => a.nama.localeCompare(b.nama));
+  const petugas = pemilik ? await ambil(collection(db(), "petugas")) : [];
+  const usulan = await ambil(collection(db(), "usulan"));
+  if (!t.isConnected) return;
+  const nama = id => orang.find(o => o.id === id)?.nama || petugas.find(p => p.id === id)?.nama || "Akun " + id.slice(0, 5);
+  const kartu = (judul, ket, ...aksi) => { const k = el("div", "", "kartu"); k.append(el("h3", judul), el("p", ket, "info"), ...aksi); return k; };
+  const jalankan = async (ubah, catatan) => {
+    const b = writeBatch(db());
+    ubah(b);
+    b.set(doc(collection(db(), "log")), { aksi: catatan, oleh: "Pemilik", uid: uid(), waktu: serverTimestamp() });
+    await b.commit();
+    await atur(true);
+  };
+  const angkat = (o, peran) => jalankan(b => {
+    b.set(doc(db(), "petugas", o.id), { nama: o.nama, peran });
+    b.delete(doc(db(), "usulan", o.id));
+  }, o.nama + " diangkat sebagai " + peran);
+
+  isi.replaceChildren(el("h3", pemilik ? "Atur pengurus" : "Usulkan pengganti"));
+  if (pemilik) {
+    usulan.forEach(u => isi.append(kartu("Usulan: " + u.nama, "Diusulkan oleh " + u.oleh,
+      tombol("Setujui", () => angkat(u, "pengurus"), ""),
+      tombol("Tolak", () => jalankan(b => b.delete(doc(db(), "usulan", u.id)), "Usulan " + u.nama + " ditolak")))));
+    isi.append(el("h3", "Pengurus sekarang"));
+    petugas.filter(p => p.id !== uid()).forEach(p => isi.append(kartu(nama(p.id), p.peran || "pengurus",
+      tombol("Cabut akses", async () => {
+        if (confirm("Cabut akses " + nama(p.id) + "?")) await jalankan(b => b.delete(doc(db(), "petugas", p.id)), "Akses " + nama(p.id) + " dicabut");
+      }))));
+    isi.append(el("h3", "Tambah pengurus"));
+    orang.filter(o => !petugas.some(p => p.id === o.id) && o.id !== uid()).forEach(o => isi.append(kartu(o.nama, o.jabatan,
+      tombol("Jadikan wakil", () => angkat(o, "wakil")),
+      tombol("Jadikan pengurus", () => angkat(o, "pengurus")))));
+  } else {
+    orang.filter(o => o.id !== uid()).forEach(o => {
+      const sudah = usulan.some(u => u.id === o.id);
+      isi.append(kartu(o.nama, sudah ? "Menunggu persetujuan pemilik" : o.jabatan,
+        ...(sudah ? [] : [tombol("Usulkan", async () => {
+          const saya = (await getDoc(doc(db(), "anggota", uid()))).data()?.nama || "Wakil";
+          const b = writeBatch(db());
+          b.set(doc(db(), "usulan", o.id), { nama: o.nama, oleh: saya, uidPengusul: uid() });
+          await b.commit();
+          await atur(false);
+        })])));
+    });
+  }
+}
+
+new MutationObserver(async () => {
+  const keluar = [...isi.querySelectorAll("button")].find(b => b.textContent === "Keluar");
+  if (!keluar || keluar.dataset.atur) return;
+  keluar.dataset.atur = "1";
+  const pemilik = (await getDoc(doc(db(), "pemilik", uid()))).exists();
+  const p = await getDoc(doc(db(), "petugas", uid()));
+  if (!keluar.isConnected) return;
+  if (pemilik) keluar.before(tombol("Atur pengurus", () => atur(true)));
+  else if (p.data()?.peran === "wakil") keluar.before(tombol("Usulkan pengganti", () => atur(false)));
+}).observe(isi, { childList: true, subtree: true });
+  </script>
+<script>
+(() => {
+  let suara, terakhir = 0;
+  const siapkan = () => {
+    suara = suara || new (window.AudioContext || window.webkitAudioContext)();
+    suara.resume();
+  };
+  addEventListener("pointerdown", siapkan);
+
+  function jingle() {
+    if (Date.now() - terakhir < 3000) return;
+    terakhir = Date.now();
+    siapkan();
+    [523, 659, 784, 1047, 784, 1319].forEach((nada, i) => {
+      const o = suara.createOscillator(), g = suara.createGain();
+      const mulai = suara.currentTime + 0.35 + i * 0.09;
+      o.type = "square";
+      o.frequency.value = nada;
+      g.gain.setValueAtTime(0.15, mulai);
+      g.gain.exponentialRampToValueAtTime(0.001, mulai + (i === 5 ? 0.4 : 0.09));
+      o.connect(g).connect(suara.destination);
+      o.start(mulai);
+      o.stop(mulai + 0.4);
+    });
+    setTimeout(() => {
+      if (!window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance("Mantap! Absen terbaca");
+      u.lang = "id-ID";
+      u.pitch = 1.3;
+      speechSynthesis.speak(u);
+    }, 1300);
+  }
+
+  const asli = Html5Qrcode.prototype.start;
+  Html5Qrcode.prototype.start = function (kamera, opsi, berhasil, gagal) {
+    return asli.call(this, kamera, opsi, (teks, hasil) => {
+      if (/^MOBVA:\d{6}$/.test(teks)) jingle();
+      berhasil(teks, hasil);
+    }, gagal);
+  };
+})();
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, writeBatch, increment } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+const db = () => getFirestore(getApp());
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+const tombol = (teks, aksi) => {
+  const b = el("button", teks, "teks"); b.type = "button";
+  b.onclick = async () => { b.disabled = true; try { await aksi(); } catch (e) { alert("Gagal: " + (e.code || e.message)); } b.disabled = false; };
+  return b;
+};
+const ambil = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ref: d.ref, ...d.data() }));
+const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+const kartu = (judul, ket, ...aksi) => { const k = el("div", "", "kartu"); k.append(el("h3", judul), el("p", ket, "info"), ...aksi); return k; };
+const saldo = () => doc(db(), "kas_info", "saldo");
+const bayarDari = id => ambil(query(collection(db(), "kas_bayar"), where("tagihanId", "==", id)));
+const simpan = async ubah => { const b = writeBatch(db()); ubah(b); await b.commit(); };
+const hapusBanyak = async daftar => {
+  for (let i = 0; i < daftar.length; i += 400) await simpan(b => daftar.slice(i, i + 400).forEach(d => b.delete(d.ref)));
+};
+
+async function hapusTagihan(g) {
+  const bayar = await bayarDari(g.id);
+  const total = bayar.reduce((n, x) => n + x.nominal, 0);
+  await simpan(b => {
+    bayar.forEach(x => b.delete(x.ref));
+    b.delete(g.ref);
+    b.set(saldo(), { masuk: increment(-total) }, { merge: true });
+  });
+}
+
+async function kelola() {
+  const t = el("p", "Memuat…", "info");
+  isi.replaceChildren(t);
+  const [tagihan, keluar, log] = await Promise.all(["kas_tagihan", "kas_keluar", "log"].map(n => ambil(collection(db(), n))));
+  if (!t.isConnected) return;
+  log.sort((a, b) => b.waktu.seconds - a.waktu.seconds);
+
+  isi.replaceChildren(el("h3", "Tagihan kas"));
+  tagihan.forEach(g => isi.append(kartu(g.nama, rp(g.nominal),
+    tombol("Ubah", async () => {
+      const nama = prompt("Nama tagihan:", g.nama);
+      if (!nama?.trim()) return;
+      const ada = (await bayarDari(g.id)).length;
+      let nominal = g.nominal;
+      if (ada) alert("Sudah ada yang bayar, jadi hanya nama yang bisa diubah.");
+      else nominal = Math.round(Number(prompt("Nominal:", g.nominal)));
+      if (!(nominal > 0)) return;
+      await simpan(b => b.update(g.ref, { nama: nama.trim(), nominal }));
+      await kelola();
+    }),
+    tombol("Hapus", async () => {
+      if (!confirm("Hapus " + g.nama + " beserta semua centangnya?")) return;
+      await hapusTagihan(g); await kelola();
+    }))));
+
+  isi.append(el("h3", "Pengeluaran"));
+  keluar.forEach(k => isi.append(kartu(rp(k.jumlah), k.keterangan,
+    tombol("Ubah", async () => {
+      const keterangan = prompt("Keterangan:", k.keterangan);
+      if (!keterangan?.trim()) return;
+      const jumlah = Math.round(Number(prompt("Jumlah:", k.jumlah)));
+      if (!jumlah) return;
+      await simpan(b => {
+        b.update(k.ref, { keterangan: keterangan.trim(), jumlah });
+        b.set(saldo(), { keluar: increment(jumlah - k.jumlah) }, { merge: true });
+      });
+      await kelola();
+    }),
+    tombol("Hapus", async () => {
+      if (!confirm("Hapus pengeluaran " + k.keterangan + "?")) return;
+      await simpan(b => { b.delete(k.ref); b.set(saldo(), { keluar: increment(-k.jumlah) }, { merge: true }); });
+      await kelola();
+    }))));
+
+  isi.append(el("h3", "Mulai ulang"), tombol("Reset semua kas", async () => {
+    if (prompt("Semua data kas akan hilang. Ketik HAPUS:") !== "HAPUS") return;
+    for (const g of tagihan) await hapusTagihan(g);
+    await hapusBanyak(keluar);
+    await simpan(b => b.set(saldo(), { masuk: 0, keluar: 0 }));
+    await kelola();
+  }));
+
+  isi.append(el("h3", "Riwayat aktivitas"), tombol("Hapus semua riwayat", async () => {
+    if (!confirm("Hapus semua riwayat?")) return;
+    await hapusBanyak(log); await kelola();
+  }));
+  log.slice(0, 50).forEach(d => isi.append(kartu(d.aksi, "oleh " + d.oleh,
+    tombol("Hapus", async () => { await simpan(b => b.delete(d.ref)); await kelola(); }))));
+}
+
+new MutationObserver(async () => {
+  const keluar = [...isi.querySelectorAll("button")].find(b => b.textContent === "Keluar");
+  if (!keluar || keluar.dataset.kelola) return;
+  keluar.dataset.kelola = "1";
+  const pemilik = (await getDoc(doc(db(), "pemilik", getAuth(getApp()).currentUser.uid))).exists();
+  if (pemilik && keluar.isConnected) keluar.before(tombol("Kelola data", kelola));
+}).observe(isi, { childList: true, subtree: true });
+    </script>
+<style>
+:root{color-scheme:dark}
+body{background:#07132B;color:#EEF2F8}
+body::before{display:none}
+.kartu{background:#101F42;border:1px solid #C9D1E333;box-shadow:none;border-radius:16px;backdrop-filter:none}
+.kepala{background:linear-gradient(135deg,#132B5C,#0A1A3A);border:0;border-bottom:2px solid #C9D1E3}
+h1,h3{color:#fff;text-shadow:none}
+.info{color:#B8C4DC}.pesan{color:#FF9B93}.angka b{color:#DCE3F2}
+input,select,textarea{background:#0C1A38;color:#fff;border:1px solid #C9D1E355;border-radius:10px;box-shadow:none}
+button,button.teks{border-radius:10px;box-shadow:none}
+button{background:#DCE3F2;color:#07132B;border:0}
+button.teks{background:transparent;color:#DCE3F2;border:1px solid #C9D1E366}
+#isi{display:flex;flex-direction:column}
+#isi button.menu{text-align:left}
+#isi button.menu::before{content:attr(data-ikon);margin-right:12px}
+#isi button.keluar{order:9;color:#FF9B93;border-color:#FF9B9366;margin-top:24px}
+nav{left:0;right:0;bottom:0;border-radius:0;background:#0A1838;border:0;border-top:1px solid #C9D1E333}
+nav button{background:none;color:#8F9DBA;border:0}
+nav button.aktif{background:#DCE3F21F;color:#fff;box-shadow:none}
+footer{color:#8F9DBA;font-size:.72rem;line-height:1.7}
+.logomobva{display:block;width:100%;max-width:280px;margin:0 auto}
+.kepala .logomobva{width:130px;margin:0 0 12px}
+
+#sambut{position:fixed;inset:0;z-index:50;background:#07132B;overflow:auto;display:flex;flex-direction:column;padding:0 28px 24px;text-align:center}
+#sambut .atas{margin:0 -28px;padding:16vh 28px 10vh;background:linear-gradient(160deg,#16336B,#0C1F47);border-radius:0 0 50% 50%/0 0 18% 18%}
+#sambut h2{font-size:1.15rem;margin-top:22px;letter-spacing:.04em}
+#sambut .bawah{margin:auto auto 0;width:100%;max-width:400px;padding-top:24px}
+#sambut small{display:block;color:#8F9DBA;margin-top:22px;line-height:1.7}
+
+#gerbang .logo{padding:32px 0 8px}
+#gerbang .lambang,#gerbang h1,#gerbang .logo .info{display:none}
+#gerbang h2{text-align:center;margin-top:24px}
+#gerbang .sub{text-align:center;color:#B8C4DC}
+#form{background:#fff;color:#16233F;border:0;border-radius:18px;padding:12px 20px 20px;margin-top:20px}
+#form label{display:block;margin-top:12px;font-size:.9rem;font-weight:600}
+#form input,#form select{background:#EEF1F7;color:#16233F;border:1px solid #D6DCE8;margin-top:6px}
+#form option{background:#fff;color:#16233F}
+#form button.teks{color:#16336B;border:0}
+#form #kirim{background:#16336B;color:#fff;margin-top:16px}
+#form #lihat,#form #lupa{width:auto;padding:8px 0}
+.barisan{display:flex;justify-content:space-between}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const logo = () => Object.assign(new Image(), { src: "logo.png", alt: "MOBVA", className: "logomobva" });
+
+  document.querySelector(".logo").prepend(logo());
+  document.querySelector(".merek").replaceChildren(logo());
+  document.querySelector("footer").innerHTML = "Developer Mobva Utama Group<br>Proudly powered by Managed <b>Ferry Irwansyah</b> (Pendiri MOBVA)";
+
+  const judul = document.createElement("h2"), sub = document.createElement("p");
+  sub.className = "sub";
+  $("form").before(judul, sub);
+  const label = (id, teks) => $(id).insertAdjacentHTML("beforebegin", `<label for="${id}">${teks}</label>`);
+  label("nama", "Nama Pengguna");
+  label("sandi", "Kata Sandi");
+  label("jabatan", "Jabatan");
+  label("kode", "Kode Pendaftaran");
+
+  const baris = document.createElement("div");
+  baris.className = "barisan";
+  baris.innerHTML = '<button type="button" class="teks" id="lupa">Lupa kata sandi?</button>';
+  $("lihat").before(baris);
+  baris.prepend($("lihat"));
+  $("lupa").onclick = () => alert("Silakan hubungi pengurus OSIS. Jangan membuat akun baru agar riwayat Anda tidak hilang.");
+
+  const tulis = () => {
+    const daftar = !$("ekstra").hidden;
+    judul.textContent = daftar ? "Daftar Anggota" : "Selamat Datang!";
+    sub.textContent = daftar ? "Lengkapi data diri Anda" : "Masuk ke akun Anda";
+  };
+  tulis();
+  $("ganti").addEventListener("click", () => setTimeout(tulis));
+
+  document.body.insertAdjacentHTML("beforeend", `<div id="sambut">
+    <div class="atas"><h2>Sistem Digitalisasi Anggota</h2></div>
+    <div class="bawah">
+      <button type="button" id="keMasuk">Masuk</button>
+      <button type="button" class="teks" id="keDaftar">Daftar</button>
+      <small>Developer Mobva Utama Group<br>Proudly powered by Managed Ferry Irwansyah (Pendiri MOBVA)</small>
+    </div></div>`);
+  $("sambut").querySelector(".atas").prepend(logo());
+  const buka = daftar => {
+    if ($("ekstra").hidden === daftar) $("ganti").click();
+    $("sambut").remove();
+  };
+  $("keMasuk").onclick = () => buka(false);
+  $("keDaftar").onclick = () => buka(true);
+
+  const ikon = { "Absen atau izin": "✅", "Rekap saya": "📊", "Kas OSIS": "💰", "Semua pengumuman": "📢", "Kelola pengumuman": "📢", "Rekap kehadiran": "📊", "Persetujuan anggota": "👥", "Riwayat aktivitas": "🕘", "Atur pengurus": "🛡️", "Usulkan pengganti": "🔁", "Kelola data": "🗂️", "Ganti sandi": "🔑" };
+  new MutationObserver(() => {
+    $("isi").querySelectorAll("button").forEach(b => {
+      if (ikon[b.textContent]) { b.classList.add("menu"); b.dataset.ikon = ikon[b.textContent]; }
+      if (b.textContent === "Keluar") b.classList.add("keluar");
+    });
+  }).observe($("isi"), { childList: true, subtree: true });
+})();
+    </script>
+<style>.logomobva{mix-blend-mode:screen}</style>
+<script>
+document.querySelectorAll(".logomobva").forEach(i => i.src = "file_00000000023092119089613e7c1ffb23.png");
+</script>
+<style id="mv2">
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+:root{color-scheme:light;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2345E0FF'/%3E%3Cstop offset='1' stop-color='%230552E0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='%23022A7A' d='M8 10h20l24 21 24-21h20v68H76V38L52 59 28 38v40H8z'/%3E%3Cpath fill='url(%23b)' d='M5 5h20l25 22L75 5h20v68H77V29L50 53 23 29v44H5z'/%3E%3Cpath fill='%23FFFFFF' d='M5 30l18 16v27H5z'/%3E%3C/svg%3E")}
+body,input,select,textarea,button{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+body{background:linear-gradient(180deg,#041552 0,#0A3BB5 220px,#EAF2FF 460px) no-repeat #EAF2FF;color:#0A1F5C;min-height:100vh}
+.wadah{padding-bottom:120px}
+h1,h2,h3{font-family:inherit;letter-spacing:0}
+footer{margin:0 -4px 14px;padding-top:14px;color:#D6E4FF;font-size:.72rem;line-height:1.7}
+footer b{color:#fff}
+.atasbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:#BFD3FF;font-size:.68rem}
+.atasbar>div:first-child{background:var(--m) left center/54px no-repeat;padding-left:64px}
+.atasbar img{width:130px;display:block;mix-blend-mode:screen;margin-bottom:4px}
+.atasbar button{width:44px;height:44px;margin:0 0 0 6px;padding:0;background:#FFFFFF1F;box-shadow:none;border:1px solid #FFFFFF33}
+.merek{display:none}
+.kepala{position:relative;min-height:150px;margin:0 0 16px;padding:28px 120px 28px 22px;border-radius:26px;border:1px solid #6FB4FF66;background:radial-gradient(circle at 90% 20%,#2F8BFF,transparent 55%),linear-gradient(135deg,#06226E,#0A4BD8);box-shadow:0 14px 30px #0A3BB555}
+.kepala::after{content:"";position:absolute;right:16px;top:50%;width:96px;height:80px;margin-top:-40px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 8px 14px #00C2FF88)}
+.kepala h2{font-size:1.25rem;line-height:1.3}
+.kartu{background:#FFFFFFCC;border:1px solid #fff;border-radius:22px;box-shadow:0 10px 26px #1550C81F;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.info{color:#566A9E}
+input,select,textarea{background:#fff;border:1px solid #CBDCFF;border-radius:16px}
+button{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff;border:0;border-radius:18px;box-shadow:0 8px 18px #1464FF40;font-weight:700}
+button.teks{background:#FFFFFFD9;color:#0A3BB5;border:1px solid #fff;box-shadow:0 8px 20px #1550C824}
+button:active{transform:scale(.97)}
+#isi{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-content:start}
+#isi>*{grid-column:1/-1;min-width:0}
+#isi>.angka{display:grid;grid-template-columns:repeat(3,1fr)}
+#isi>button.ubin{grid-column:auto;display:flex;align-items:center;gap:10px;min-height:84px;text-align:left;font-size:.9rem;padding:12px;line-height:1.3}
+.ubin::before,nav button::before{content:"";flex:none;width:32px;height:32px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#isi>button.ubin.teks::before{background:#0B5CFF}
+#isi>button.keluar{grid-column:1/-1;justify-content:center;order:9;background:linear-gradient(135deg,#FFF0F3,#FFC7D1);color:#E0173E}
+#isi>button.keluar.teks::before{background:#E0173E}
+#isi:has(>.keluar)>.kartu{display:none}
+nav{left:10px;right:10px;bottom:10px;border-radius:26px;background:#FFFFFFE6;border:1px solid #fff;box-shadow:0 10px 30px #0A3BB540;backdrop-filter:blur(16px);padding:6px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 2px;background:none;color:#4A5E94;box-shadow:none;border:0;font-size:.72rem}
+nav button::before{width:24px;height:24px}
+nav button.aktif{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff}
+#sambut{position:fixed;inset:0;z-index:50;overflow:auto;display:flex;flex-direction:column;text-align:center;padding:24px 26px;color:#fff;background:radial-gradient(circle at 80% 30%,#2F8BFF,transparent 50%),linear-gradient(160deg,#041552,#0A4BD8)}
+#sambut small{color:#D6E4FF;line-height:1.7;font-size:.75rem}
+#sambut .tengah{margin:auto 0;padding:32px 20px;border-radius:30px;background:#FFFFFF17;border:1px solid #FFFFFF40;backdrop-filter:blur(16px)}
+#sambut img{width:100%;max-width:250px;mix-blend-mode:screen}
+#sambut h2{font-size:1.3rem;margin:16px 0 22px}
+#sambut button.teks{background:transparent;color:#fff;border:1px solid #fff}
+#sambut #keMasuk{background:#fff;color:#0A3BB5}
+#sambut .tengah::before,#gerbang .logo::before{content:"";display:block;width:110px;height:88px;margin:0 auto 12px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 8px 14px #00C2FF88)}
+#gerbang{color:#fff}
+#gerbang .logo{padding:10px 0}
+#gerbang .logo>*{display:none}
+#gerbang .logo>img{display:block;width:100%;max-width:230px;margin:auto;mix-blend-mode:screen}
+#gerbang h2{text-align:center}
+#gerbang .sub{text-align:center;color:#D6E4FF}
+#form{background:#FFFFFFF2;color:#0A1F5C;border-radius:28px;padding:12px 20px 20px;margin-top:18px;box-shadow:0 20px 40px #04155255}
+#form label{display:block;margin-top:12px;font-size:.85rem;font-weight:700}
+#form #lihat,#form #lupa{width:auto;padding:8px 0;background:none;box-shadow:none;border:0}
+#gerbang .pesan{color:#C4002B;background:#fff;border-radius:12px;padding:8px}
+#gerbang .pesan:empty{display:none}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), q = s => document.querySelector(s);
+  document.querySelectorAll("style").forEach(s => { if (s.parentElement !== document.head && s.id !== "mv2") s.remove(); });
+  const teks = "Developer Mobva Utama Group<br>Proudly powered by Managed <b>Ferry Irwansyah</b><br>(Pendiri MOBVA)";
+  const kaki = q("footer"); kaki.innerHTML = teks; q(".wadah").prepend(kaki);
+  const logo = () => Object.assign(new Image(), { src: "file_00000000023092119089613e7c1ffb23.png", alt: "MOBVA", className: "logomobva", onerror() { this.onerror = null; this.src = "logo.png"; } });
+  document.querySelectorAll(".logomobva, .atasbar").forEach(e => e.remove());
+  q(".logo").prepend(logo());
+
+  if (!q("#gerbang .sub")) {
+    const h = document.createElement("h2"), p = document.createElement("p");
+    p.className = "sub"; $("form").before(h, p);
+    const tulis = () => { const d = !$("ekstra").hidden; h.textContent = d ? "Daftar Anggota" : "Selamat Datang!"; p.textContent = d ? "Lengkapi data diri Anda" : "Masuk ke akun Anda"; };
+    tulis(); $("ganti").addEventListener("click", () => setTimeout(tulis));
+  }
+  [["nama", "Nama Pengguna"], ["sandi", "Kata Sandi"], ["jabatan", "Jabatan"], ["kode", "Kode Pendaftaran"]].forEach(([id, t]) => {
+    if (!q(`label[for=${id}]`)) $(id).insertAdjacentHTML("beforebegin", `<label for="${id}">${t}</label>`);
+  });
+  if (!$("lupa")) {
+    $("lihat").insertAdjacentHTML("afterend", '<button type="button" class="teks" id="lupa">Lupa kata sandi?</button>');
+    $("lupa").onclick = () => alert("Silakan hubungi pengurus OSIS.");
+  }
+
+  $("sambut")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div id="sambut"><small>${teks}</small>
+    <div class="tengah"><h2>Sistem Digitalisasi Anggota</h2>
+    <button type="button" id="keMasuk">Masuk</button><button type="button" class="teks" id="keDaftar">Daftar</button></div></div>`);
+  q("#sambut .tengah").prepend(logo());
+  const buka = d => { if ($("ekstra").hidden === d) $("ganti").click(); $("sambut").remove(); };
+  $("keMasuk").onclick = () => buka(false);
+  $("keDaftar").onclick = () => buka(true);
+
+  const svg = d => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill-rule='evenodd' d='${d}'/></svg>`)}")`;
+  const P = {
+    home: "M3 11l9-8 9 8v10h-6v-6H9v6H3z", absen: "M4 3h16v18H4zM8 8v2h8V8zM8 13v2h8v-2z",
+    cal: "M7 2h2v3h6V2h2v3h4v17H3V5h4zM5 10v10h14V10z", grid: "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
+    user: "M12 3a5 5 0 110 10 5 5 0 010-10zM3 22c0-10 18-10 18 0z", users: "M9 4a4 4 0 110 8 4 4 0 010-8zM1 21c0-9 16-9 16 0zM17 7a3 3 0 110 6 3 3 0 010-6zM18 15c4 0 6 2 6 6h-5z",
+    jam: "M12 2a10 10 0 110 20 10 10 0 010-20zM11 6v7l5 3 1-2-4-2V6z", kunci: "M15 2a7 7 0 11-2 14l-2 2H9v2H7v2H2v-4l6-7a7 7 0 017-9zM17 5a2 2 0 100 4 2 2 0 000-4z",
+    folder: "M2 4h8l2 3h10v13H2z", perisai: "M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6z",
+    dompet: "M3 5h16v3h2v12H3zM16 12v4h3v-4z", toa: "M3 9h5l11-6v18L8 15H3z", keluar: "M3 3h10v4h-2V5H5v14h6v-2h2v4H3zM16 7l5 5-5 5v-4H9v-2h7z"
+  };
+  const ikon = { "Absen atau izin": P.absen, "Rekap saya": P.users, "Kas OSIS": P.dompet, "Semua pengumuman": P.toa, "Kelola pengumuman": P.toa, "Rekap kehadiran": P.users, "Persetujuan anggota": P.users, "Riwayat aktivitas": P.jam, "Atur pengurus": P.perisai, "Usulkan pengganti": P.users, "Kelola data": P.folder, "Ganti sandi": P.kunci, "Keluar": P.keluar };
+  const menu = { beranda: P.home, absensi: P.absen, agenda: P.cal, program: P.grid, profil: P.user };
+  document.querySelectorAll("nav button").forEach(b => b.style.setProperty("--i", svg(menu[b.dataset.h])));
+
+  const bar = document.createElement("div");
+  bar.className = "atasbar";
+  bar.innerHTML = '<div>Smart • Reliable • Modern</div><div style="display:flex"><button type="button" aria-label="Pengumuman">🔔</button><button type="button" aria-label="Profil">⚙️</button></div>';
+  bar.firstChild.prepend(logo());
+  const [lonceng, gerigi] = bar.querySelectorAll("button");
+  lonceng.onclick = () => q("[data-h=beranda]").click();
+  gerigi.onclick = () => q("[data-h=profil]").click();
+  q(".kepala").before(bar);
+
+  const hias = () => $("isi").querySelectorAll("button").forEach(b => {
+    const d = ikon[b.textContent];
+    if (!d) return;
+    b.classList.add("ubin");
+    b.classList.toggle("keluar", b.textContent === "Keluar");
+    b.style.setProperty("--i", svg(d));
+  });
+  new MutationObserver(hias).observe($("isi"), { childList: true, subtree: true });
+})();
+</script>
+<style id="mv3">
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+:root{color-scheme:light;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='225 232 363 199'%3E%3Cdefs%3E%3ClinearGradient id='p' gradientUnits='userSpaceOnUse' x1='0' y1='234' x2='0' y2='429'%3E%3Cstop offset='0' stop-color='%23EEEEF2'/%3E%3Cstop offset='.3' stop-color='%23D8D8E2'/%3E%3Cstop offset='.58' stop-color='%2384869C'/%3E%3Cstop offset='.75' stop-color='%23A9ABC0'/%3E%3Cstop offset='1' stop-color='%23E4E4EC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23p)' stroke='%23DDDDE6' stroke-width='3' d='M227 234H262Q276 235 288 243L406 326L524 243Q536 235 550 234H586V286H566Q555 287 545 294L406 385L268 294Q258 287 247 286H227ZM227 292L294 331V429H227ZM586 292V429H518V332ZM316 350L406 408L497 350V371L406 429L316 371Z'/%3E%3C/svg%3E")}
+body,input,select,textarea,button{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+body{background:linear-gradient(180deg,#041552 0,#0A3BB5 220px,#EAF2FF 460px) no-repeat #EAF2FF;color:#0A1F5C;min-height:100vh}
+.wadah{padding-bottom:120px}
+h1,h2,h3{font-family:inherit;letter-spacing:0}
+.wadah footer,#sambut small{display:block;margin:0 0 16px;padding:14px 12px;text-align:center;font-size:.8rem;line-height:1.8;color:#fff;border-radius:18px;border:1px solid #7CD4FF;background:linear-gradient(135deg,#06226E,#0A63E8);box-shadow:0 8px 22px #0A63E855}
+.wadah footer b,#sambut small b{color:#7CE7FF;font-size:1rem}
+#gerbang footer{margin:16px 0 0}
+.atasbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-top:14px;color:#BFD3FF;font-size:.68rem}
+.atasbar>div:first-child{background:var(--m) left center/54px no-repeat;padding-left:64px}
+.atasbar img{width:130px;display:block;mix-blend-mode:screen;margin-bottom:4px}
+.atasbar button{width:44px;height:44px;margin:0 0 0 6px;padding:0;background:#FFFFFF1F;box-shadow:none;border:1px solid #FFFFFF33}
+.merek{display:none}
+.kepala{position:relative;min-height:140px;margin:0 0 16px;padding:28px 124px 28px 22px;border-radius:26px;border:1px solid #6FB4FF66;background:radial-gradient(circle at 90% 20%,#2F8BFF,transparent 55%),linear-gradient(135deg,#06226E,#0A4BD8);box-shadow:0 14px 30px #0A3BB555}
+.kepala::after{content:"";position:absolute;right:16px;top:50%;width:100px;height:56px;margin-top:-28px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 8px 14px #00C2FF88)}
+.kepala h2{font-size:1.25rem;line-height:1.3}
+.kartu{background:#FFFFFFCC;border:1px solid #fff;border-radius:22px;box-shadow:0 10px 26px #1550C81F;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.info{color:#566A9E}
+input,select,textarea{background:#fff;border:1px solid #CBDCFF;border-radius:16px}
+button{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff;border:0;border-radius:18px;box-shadow:0 8px 18px #1464FF40;font-weight:700}
+button.teks{background:#FFFFFFD9;color:#0A3BB5;border:1px solid #fff;box-shadow:0 8px 20px #1550C824}
+button:active{transform:scale(.97)}
+#isi{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-content:start}
+#isi>*{grid-column:1/-1;min-width:0}
+#isi>.angka{display:grid;grid-template-columns:repeat(3,1fr)}
+#isi>button.ubin{grid-column:auto;display:flex;align-items:center;gap:10px;min-height:84px;text-align:left;font-size:.9rem;padding:12px;line-height:1.3}
+.ubin::before,nav button::before{content:"";flex:none;width:32px;height:32px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#isi>button.ubin.teks::before{background:#0B5CFF}
+#isi>button.keluar{grid-column:1/-1;justify-content:center;order:9;background:linear-gradient(135deg,#FFF0F3,#FFC7D1);color:#E0173E}
+#isi>button.keluar.teks::before{background:#E0173E}
+#isi:has(>.keluar)>.kartu{display:none}
+nav{left:10px;right:10px;bottom:10px;border-radius:26px;background:#FFFFFFE6;border:1px solid #fff;box-shadow:0 10px 30px #0A3BB540;backdrop-filter:blur(16px);padding:6px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 2px;background:none;color:#4A5E94;box-shadow:none;border:0;font-size:.72rem}
+nav button::before{width:24px;height:24px}
+nav button.aktif{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff}
+#sambut{position:fixed;inset:0;z-index:50;overflow:auto;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px 26px;color:#fff;background:radial-gradient(circle at 80% 30%,#2F8BFF,transparent 50%),linear-gradient(160deg,#041552,#0A4BD8)}
+#sambut .tengah{margin:auto 0;padding:32px 20px;border-radius:30px;background:#FFFFFF17;border:1px solid #FFFFFF40;backdrop-filter:blur(16px)}
+#sambut small{margin:20px 0 0}
+#sambut img{width:100%;max-width:250px;mix-blend-mode:screen}
+#sambut h2{font-size:1.3rem;margin:16px 0 22px}
+#sambut button.teks{background:transparent;color:#fff;border:1px solid #fff}
+#sambut #keMasuk{background:#fff;color:#0A3BB5}
+#sambut .tengah::before,#gerbang .logo::before{content:"";display:block;width:150px;height:82px;margin:0 auto 14px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 8px 14px #00C2FF88)}
+#gerbang{color:#fff}
+#gerbang .logo{padding:24px 0 10px}
+#gerbang .logo>*{display:none}
+#gerbang .logo>img{display:block;width:100%;max-width:230px;margin:auto;mix-blend-mode:screen}
+#gerbang h2{text-align:center}
+#gerbang .sub{text-align:center;color:#D6E4FF;margin-bottom:14px}
+#form{background:#FFFFFFF2;color:#0A1F5C;border-radius:28px;padding:12px 20px 20px;margin-top:4px;box-shadow:0 20px 40px #04155255}
+#form label{display:block;margin-top:12px;font-size:.85rem;font-weight:700}
+#form #lihat,#form #lupa{width:auto;padding:8px 0;background:none;box-shadow:none;border:0}
+#gerbang .pesan{color:#C4002B;background:#fff;border-radius:12px;padding:8px}
+#gerbang .pesan:empty{display:none}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), q = s => document.querySelector(s);
+  document.querySelectorAll("style").forEach(s => { if (s.parentElement !== document.head && s.id !== "mv3") s.remove(); });
+  const teks = "Developer Mobva Utama Group<br>Proudly powered by Managed<br><b>Ferry Irwansyah</b><br>(Pendiri MOBVA)";
+  const kaki = q("footer"), app = $("app");
+  kaki.innerHTML = teks;
+  const logo = () => Object.assign(new Image(), { src: "file_00000000023092119089613e7c1ffb23.png", alt: "MOBVA", className: "logomobva", onerror() { this.onerror = null; this.src = "logo.png"; } });
+  document.querySelectorAll(".logomobva, .atasbar").forEach(e => e.remove());
+  q(".logo").prepend(logo());
+
+  if (!q("#gerbang .sub")) {
+    const h = document.createElement("h2"), p = document.createElement("p");
+    p.className = "sub"; $("form").before(h, p);
+    const tulis = () => { const d = !$("ekstra").hidden; h.textContent = d ? "Daftar Anggota" : "Selamat Datang!"; p.textContent = d ? "Lengkapi data diri Anda" : "Masuk ke akun Anda"; };
+    tulis(); $("ganti").addEventListener("click", () => setTimeout(tulis));
+  }
+  [["nama", "Nama Pengguna"], ["sandi", "Kata Sandi"], ["jabatan", "Jabatan"], ["kode", "Kode Pendaftaran"]].forEach(([id, t]) => {
+    if (!q(`label[for=${id}]`)) $(id).insertAdjacentHTML("beforebegin", `<label for="${id}">${t}</label>`);
+  });
+  if (!$("lupa")) {
+    $("lihat").insertAdjacentHTML("afterend", '<button type="button" class="teks" id="lupa">Lupa kata sandi?</button>');
+    $("lupa").onclick = () => alert("Silakan hubungi pengurus OSIS.");
+  }
+
+  $("sambut")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div id="sambut">
+    <div class="tengah"><h2>Sistem Digitalisasi Anggota</h2>
+    <button type="button" id="keMasuk">Masuk</button><button type="button" class="teks" id="keDaftar">Daftar</button>
+    <small>${teks}</small></div></div>`);
+  q("#sambut .tengah").prepend(logo());
+  const buka = d => { if ($("ekstra").hidden === d) $("ganti").click(); $("sambut").remove(); };
+  $("keMasuk").onclick = () => buka(false);
+  $("keDaftar").onclick = () => buka(true);
+
+  const svg = d => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill-rule='evenodd' d='${d}'/></svg>`)}")`;
+  const P = {
+    home: "M3 11l9-8 9 8v10h-6v-6H9v6H3z", absen: "M4 3h16v18H4zM8 8v2h8V8zM8 13v2h8v-2z",
+    cal: "M7 2h2v3h6V2h2v3h4v17H3V5h4zM5 10v10h14V10z", grid: "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
+    user: "M12 3a5 5 0 110 10 5 5 0 010-10zM3 22c0-10 18-10 18 0z", users: "M9 4a4 4 0 110 8 4 4 0 010-8zM1 21c0-9 16-9 16 0zM17 7a3 3 0 110 6 3 3 0 010-6zM18 15c4 0 6 2 6 6h-5z",
+    jam: "M12 2a10 10 0 110 20 10 10 0 010-20zM11 6v7l5 3 1-2-4-2V6z", kunci: "M15 2a7 7 0 11-2 14l-2 2H9v2H7v2H2v-4l6-7a7 7 0 017-9zM17 5a2 2 0 100 4 2 2 0 000-4z",
+    folder: "M2 4h8l2 3h10v13H2z", perisai: "M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6z",
+    dompet: "M3 5h16v3h2v12H3zM16 12v4h3v-4z", toa: "M3 9h5l11-6v18L8 15H3z", keluar: "M3 3h10v4h-2V5H5v14h6v-2h2v4H3zM16 7l5 5-5 5v-4H9v-2h7z"
+  };
+  const ikon = { "Absen atau izin": P.absen, "Rekap saya": P.users, "Kas OSIS": P.dompet, "Semua pengumuman": P.toa, "Kelola pengumuman": P.toa, "Rekap kehadiran": P.users, "Persetujuan anggota": P.users, "Riwayat aktivitas": P.jam, "Atur pengurus": P.perisai, "Usulkan pengganti": P.users, "Kelola data": P.folder, "Ganti sandi": P.kunci, "Keluar": P.keluar };
+  const menu = { beranda: P.home, absensi: P.absen, agenda: P.cal, program: P.grid, profil: P.user };
+  document.querySelectorAll("nav button").forEach(b => b.style.setProperty("--i", svg(menu[b.dataset.h])));
+
+  const bar = document.createElement("div");
+  bar.className = "atasbar";
+  bar.innerHTML = '<div>Smart • Reliable • Modern</div><div style="display:flex"><button type="button" aria-label="Pengumuman">🔔</button><button type="button" aria-label="Profil">⚙️</button></div>';
+  bar.firstChild.prepend(logo());
+  const [lonceng, gerigi] = bar.querySelectorAll("button");
+  lonceng.onclick = () => q("[data-h=beranda]").click();
+  gerigi.onclick = () => q("[data-h=profil]").click();
+  q(".kepala").before(bar);
+
+  const pindah = () => app.hidden ? $("form").before(kaki) : q(".kepala").after(kaki);
+  pindah();
+  new MutationObserver(pindah).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+
+  const hias = () => $("isi").querySelectorAll("button").forEach(b => {
+    const d = ikon[b.textContent];
+    if (!d) return;
+    b.classList.add("ubin");
+    b.classList.toggle("keluar", b.textContent === "Keluar");
+    b.style.setProperty("--i", svg(d));
+  });
+  new MutationObserver(hias).observe($("isi"), { childList: true, subtree: true });
+})();
+</script>
+<script>
+document.getElementById("lupa").onclick = () => {
+  const a = new (window.AudioContext || window.webkitAudioContext)();
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+  o.frequency.setValueAtTime(180, t);
+  o.frequency.exponentialRampToValueAtTime(900, t + 0.35);
+  g.gain.setValueAtTime(0.4, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + 0.45);
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;inset:0;z-index:99;display:flex;align-items:center;padding:28px;background:#041552CC";
+  d.innerHTML = '<div class="kartu" style="width:100%;text-align:center;background:#fff;color:#0A1F5C"><h2>Woopp!!</h2><p>Silahkan hubungi Pendiri Mobva Utama Group</p><button type="button">Mengerti</button></div>';
+  d.querySelector("button").onclick = () => { d.remove(); a.close(); };
+  document.body.append(d);
+};
+</script>
+<style>
+.smart{display:block;text-align:center;color:#7CE7FF;font-weight:800;font-size:1.3rem;letter-spacing:.7em;padding-left:.7em;margin:4px 0}
+.atasbar .smart{font-size:.75rem;text-align:left;padding:0;margin:0 0 2px}
+</style>
+<script>
+document.title = "MOBVA SMART";
+document.querySelectorAll(".logomobva").forEach(i => {
+  const s = document.createElement("span");
+  s.className = "smart";
+  s.textContent = "SMART";
+  i.after(s);
+});
+</script>
+<style>
+img.smart{display:block;mix-blend-mode:screen}
+#sambut img.smart{width:81%!important;max-width:202px!important;margin:-24px auto 0}
+#gerbang .logo>img.smart{width:81%!important;max-width:186px!important;margin:-22px auto 0}
+.atasbar img.smart{width:105px!important;margin:-12px 0 6px 14px}
+</style>
+<script>
+(() => {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 1808 203' width='1808' height='203'>
+<defs><linearGradient id='p' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='195'><stop offset='0' stop-color='#EEEEF2'/><stop offset='.3' stop-color='#D8D8E2'/><stop offset='.58' stop-color='#84869C'/><stop offset='.75' stop-color='#A9ABC0'/><stop offset='1' stop-color='#E4E4EC'/></linearGradient></defs>
+<g fill='url(#p)' stroke='#DDDDE6' stroke-width='3'>
+<path d='M75 0H300L260 37H80Q66 37 66 56Q66 76 80 76H250Q320 76 320 135Q320 195 250 195H0L42 158H240Q256 158 256 135Q256 113 240 113H75Q0 113 0 56Q0 0 75 0Z'/>
+<path transform='translate(360)' d='M0 0H35Q49 1 61 9L179 92L297 9Q309 1 323 0H359V52H339Q328 53 318 60L179 151L41 60Q31 53 20 52H0ZM0 58L67 97V195H0ZM359 58V195H291V98ZM89 116L179 174L270 116V137L179 195L89 137Z'/>
+<path transform='translate(745)' d='M0 195L156 0H204L360 195H291L180 54L69 195Z'/>
+<path transform='translate(1145)' d='M0 0H250Q315 0 315 65Q315 112 270 125L325 195H248L195 128H65V195H0V76H235Q252 76 252 57Q252 38 235 38H43Z'/>
+<path transform='translate(1500)' d='M0 0H300V38H182V195H118V38H0Z'/>
+</g></svg>`;
+  document.querySelectorAll(".smart").forEach(e => e.remove());
+  document.querySelectorAll(".logomobva").forEach(i => {
+    const s = new Image();
+    s.src = "data:image/svg+xml," + encodeURIComponent(svg);
+    s.alt = "SMART";
+    s.className = "smart";
+    i.after(s);
+  });
+})();
+</script>
