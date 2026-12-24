@@ -1155,3 +1155,16 @@ document.getElementById("lupa").onclick = () => {
   document.body.append(d);
 };
 </script>
+<style>
+.smart{display:block;text-align:center;color:#7CE7FF;font-weight:800;font-size:1.3rem;letter-spacing:.7em;padding-left:.7em;margin:4px 0}
+.atasbar .smart{font-size:.75rem;text-align:left;padding:0;margin:0 0 2px}
+</style>
+<script>
+document.title = "MOBVA SMART";
+document.querySelectorAll(".logomobva").forEach(i => {
+  const s = document.createElement("span");
+  s.className = "smart";
+  s.textContent = "SMART";
+  i.after(s);
+});
+</script>
