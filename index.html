@@ -565,3 +565,81 @@ new MutationObserver(() => {
   keluar.before(buat("button", "Ganti sandi", { type: "button", id: "sandiBaru", className: "teks", onclick: form }));
 }).observe(isi, { childList: true, subtree: true });
 </script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+const db = () => getFirestore(getApp());
+const uid = () => getAuth(getApp()).currentUser.uid;
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+const tombol = (teks, aksi, kelas = "teks") => {
+  const b = el("button", teks, kelas); b.type = "button";
+  b.onclick = async () => { b.disabled = true; try { await aksi(); } catch (e) { alert("Gagal: " + (e.code || e.message)); } b.disabled = false; };
+  return b;
+};
+const ambil = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
+
+async function atur(pemilik) {
+  const t = el("p", "Memuat…", "info");
+  isi.replaceChildren(t);
+  const orang = (await ambil(query(collection(db(), "anggota"), where("status", "==", "disetujui"))))
+    .sort((a, b) => a.nama.localeCompare(b.nama));
+  const petugas = pemilik ? await ambil(collection(db(), "petugas")) : [];
+  const usulan = await ambil(collection(db(), "usulan"));
+  if (!t.isConnected) return;
+  const nama = id => orang.find(o => o.id === id)?.nama || petugas.find(p => p.id === id)?.nama || "Akun " + id.slice(0, 5);
+  const kartu = (judul, ket, ...aksi) => { const k = el("div", "", "kartu"); k.append(el("h3", judul), el("p", ket, "info"), ...aksi); return k; };
+  const jalankan = async (ubah, catatan) => {
+    const b = writeBatch(db());
+    ubah(b);
+    b.set(doc(collection(db(), "log")), { aksi: catatan, oleh: "Pemilik", uid: uid(), waktu: serverTimestamp() });
+    await b.commit();
+    await atur(true);
+  };
+  const angkat = (o, peran) => jalankan(b => {
+    b.set(doc(db(), "petugas", o.id), { nama: o.nama, peran });
+    b.delete(doc(db(), "usulan", o.id));
+  }, o.nama + " diangkat sebagai " + peran);
+
+  isi.replaceChildren(el("h3", pemilik ? "Atur pengurus" : "Usulkan pengganti"));
+  if (pemilik) {
+    usulan.forEach(u => isi.append(kartu("Usulan: " + u.nama, "Diusulkan oleh " + u.oleh,
+      tombol("Setujui", () => angkat(u, "pengurus"), ""),
+      tombol("Tolak", () => jalankan(b => b.delete(doc(db(), "usulan", u.id)), "Usulan " + u.nama + " ditolak")))));
+    isi.append(el("h3", "Pengurus sekarang"));
+    petugas.filter(p => p.id !== uid()).forEach(p => isi.append(kartu(nama(p.id), p.peran || "pengurus",
+      tombol("Cabut akses", async () => {
+        if (confirm("Cabut akses " + nama(p.id) + "?")) await jalankan(b => b.delete(doc(db(), "petugas", p.id)), "Akses " + nama(p.id) + " dicabut");
+      }))));
+    isi.append(el("h3", "Tambah pengurus"));
+    orang.filter(o => !petugas.some(p => p.id === o.id) && o.id !== uid()).forEach(o => isi.append(kartu(o.nama, o.jabatan,
+      tombol("Jadikan wakil", () => angkat(o, "wakil")),
+      tombol("Jadikan pengurus", () => angkat(o, "pengurus")))));
+  } else {
+    orang.filter(o => o.id !== uid()).forEach(o => {
+      const sudah = usulan.some(u => u.id === o.id);
+      isi.append(kartu(o.nama, sudah ? "Menunggu persetujuan pemilik" : o.jabatan,
+        ...(sudah ? [] : [tombol("Usulkan", async () => {
+          const saya = (await getDoc(doc(db(), "anggota", uid()))).data()?.nama || "Wakil";
+          const b = writeBatch(db());
+          b.set(doc(db(), "usulan", o.id), { nama: o.nama, oleh: saya, uidPengusul: uid() });
+          await b.commit();
+          await atur(false);
+        })])));
+    });
+  }
+}
+
+new MutationObserver(async () => {
+  const keluar = [...isi.querySelectorAll("button")].find(b => b.textContent === "Keluar");
+  if (!keluar || keluar.dataset.atur) return;
+  keluar.dataset.atur = "1";
+  const pemilik = (await getDoc(doc(db(), "pemilik", uid()))).exists();
+  const p = await getDoc(doc(db(), "petugas", uid()));
+  if (!keluar.isConnected) return;
+  if (pemilik) keluar.before(tombol("Atur pengurus", () => atur(true)));
+  else if (p.data()?.peran === "wakil") keluar.before(tombol("Usulkan pengganti", () => atur(false)));
+}).observe(isi, { childList: true, subtree: true });
+  </script>
