@@ -1168,3 +1168,30 @@ document.querySelectorAll(".logomobva").forEach(i => {
   i.after(s);
 });
 </script>
+<style>
+img.smart{display:block;mix-blend-mode:screen}
+#sambut img.smart{width:81%!important;max-width:202px!important;margin:-24px auto 0}
+#gerbang .logo>img.smart{width:81%!important;max-width:186px!important;margin:-22px auto 0}
+.atasbar img.smart{width:105px!important;margin:-12px 0 6px 14px}
+</style>
+<script>
+(() => {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 1808 203' width='1808' height='203'>
+<defs><linearGradient id='p' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='195'><stop offset='0' stop-color='#EEEEF2'/><stop offset='.3' stop-color='#D8D8E2'/><stop offset='.58' stop-color='#84869C'/><stop offset='.75' stop-color='#A9ABC0'/><stop offset='1' stop-color='#E4E4EC'/></linearGradient></defs>
+<g fill='url(#p)' stroke='#DDDDE6' stroke-width='3'>
+<path d='M75 0H300L260 37H80Q66 37 66 56Q66 76 80 76H250Q320 76 320 135Q320 195 250 195H0L42 158H240Q256 158 256 135Q256 113 240 113H75Q0 113 0 56Q0 0 75 0Z'/>
+<path transform='translate(360)' d='M0 0H35Q49 1 61 9L179 92L297 9Q309 1 323 0H359V52H339Q328 53 318 60L179 151L41 60Q31 53 20 52H0ZM0 58L67 97V195H0ZM359 58V195H291V98ZM89 116L179 174L270 116V137L179 195L89 137Z'/>
+<path transform='translate(745)' d='M0 195L156 0H204L360 195H291L180 54L69 195Z'/>
+<path transform='translate(1145)' d='M0 0H250Q315 0 315 65Q315 112 270 125L325 195H248L195 128H65V195H0V76H235Q252 76 252 57Q252 38 235 38H43Z'/>
+<path transform='translate(1500)' d='M0 0H300V38H182V195H118V38H0Z'/>
+</g></svg>`;
+  document.querySelectorAll(".smart").forEach(e => e.remove());
+  document.querySelectorAll(".logomobva").forEach(i => {
+    const s = new Image();
+    s.src = "data:image/svg+xml," + encodeURIComponent(svg);
+    s.alt = "SMART";
+    s.className = "smart";
+    i.after(s);
+  });
+})();
+</script>
