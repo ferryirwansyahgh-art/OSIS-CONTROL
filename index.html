@@ -529,3 +529,39 @@ new MutationObserver(() => {
   acuan.after(b);
 }).observe(isi, { childList: true, subtree: true });
   </script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+
+const isi = document.getElementById("isi");
+const buat = (tag, teks, sifat = {}) => Object.assign(document.createElement(tag), { textContent: teks }, sifat);
+
+function form() {
+  const lama = buat("input", "", { type: "password", placeholder: "Sandi lama" });
+  const baru = buat("input", "", { type: "password", placeholder: "Sandi baru (min. 6)" });
+  const ulang = buat("input", "", { type: "password", placeholder: "Ulangi sandi baru" });
+  const simpan = buat("button", "Simpan sandi", { type: "button" });
+  simpan.onclick = async () => {
+    if (baru.value.length < 6) return alert("Sandi baru minimal 6 karakter.");
+    if (baru.value !== ulang.value) return alert("Ulangan sandi tidak sama.");
+    simpan.disabled = true;
+    try {
+      const user = getAuth(getApp()).currentUser;
+      await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, lama.value));
+      await updatePassword(user, baru.value);
+      alert("Sandi berhasil diganti.");
+      lama.value = baru.value = ulang.value = "";
+    } catch (e) {
+      alert(e.code === "auth/invalid-credential" ? "Sandi lama salah." : "Gagal: " + e.code);
+    }
+    simpan.disabled = false;
+  };
+  isi.replaceChildren(buat("h3", "Ganti sandi"), lama, baru, ulang, simpan);
+}
+
+new MutationObserver(() => {
+  const keluar = [...isi.querySelectorAll("button")].find(b => b.textContent === "Keluar");
+  if (!keluar || isi.querySelector("#sandiBaru")) return;
+  keluar.before(buat("button", "Ganti sandi", { type: "button", id: "sandiBaru", className: "teks", onclick: form }));
+}).observe(isi, { childList: true, subtree: true });
+</script>
