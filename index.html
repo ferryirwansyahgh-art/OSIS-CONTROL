@@ -643,3 +643,45 @@ new MutationObserver(async () => {
   else if (p.data()?.peran === "wakil") keluar.before(tombol("Usulkan pengganti", () => atur(false)));
 }).observe(isi, { childList: true, subtree: true });
   </script>
+<script>
+(() => {
+  let suara, terakhir = 0;
+  const siapkan = () => {
+    suara = suara || new (window.AudioContext || window.webkitAudioContext)();
+    suara.resume();
+  };
+  addEventListener("pointerdown", siapkan);
+
+  function jingle() {
+    if (Date.now() - terakhir < 3000) return;
+    terakhir = Date.now();
+    siapkan();
+    [523, 659, 784, 1047, 784, 1319].forEach((nada, i) => {
+      const o = suara.createOscillator(), g = suara.createGain();
+      const mulai = suara.currentTime + 0.35 + i * 0.09;
+      o.type = "square";
+      o.frequency.value = nada;
+      g.gain.setValueAtTime(0.15, mulai);
+      g.gain.exponentialRampToValueAtTime(0.001, mulai + (i === 5 ? 0.4 : 0.09));
+      o.connect(g).connect(suara.destination);
+      o.start(mulai);
+      o.stop(mulai + 0.4);
+    });
+    setTimeout(() => {
+      if (!window.speechSynthesis) return;
+      const u = new SpeechSynthesisUtterance("Mantap! Absen terbaca");
+      u.lang = "id-ID";
+      u.pitch = 1.3;
+      speechSynthesis.speak(u);
+    }, 1300);
+  }
+
+  const asli = Html5Qrcode.prototype.start;
+  Html5Qrcode.prototype.start = function (kamera, opsi, berhasil, gagal) {
+    return asli.call(this, kamera, opsi, (teks, hasil) => {
+      if (/^MOBVA:\d{6}$/.test(teks)) jingle();
+      berhasil(teks, hasil);
+    }, gagal);
+  };
+})();
+</script>
