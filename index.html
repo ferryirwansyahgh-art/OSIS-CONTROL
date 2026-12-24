@@ -685,3 +685,104 @@ new MutationObserver(async () => {
   };
 })();
 </script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, collection, query, where, writeBatch, increment } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+const db = () => getFirestore(getApp());
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+const tombol = (teks, aksi) => {
+  const b = el("button", teks, "teks"); b.type = "button";
+  b.onclick = async () => { b.disabled = true; try { await aksi(); } catch (e) { alert("Gagal: " + (e.code || e.message)); } b.disabled = false; };
+  return b;
+};
+const ambil = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ref: d.ref, ...d.data() }));
+const rp = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+const kartu = (judul, ket, ...aksi) => { const k = el("div", "", "kartu"); k.append(el("h3", judul), el("p", ket, "info"), ...aksi); return k; };
+const saldo = () => doc(db(), "kas_info", "saldo");
+const bayarDari = id => ambil(query(collection(db(), "kas_bayar"), where("tagihanId", "==", id)));
+const simpan = async ubah => { const b = writeBatch(db()); ubah(b); await b.commit(); };
+const hapusBanyak = async daftar => {
+  for (let i = 0; i < daftar.length; i += 400) await simpan(b => daftar.slice(i, i + 400).forEach(d => b.delete(d.ref)));
+};
+
+async function hapusTagihan(g) {
+  const bayar = await bayarDari(g.id);
+  const total = bayar.reduce((n, x) => n + x.nominal, 0);
+  await simpan(b => {
+    bayar.forEach(x => b.delete(x.ref));
+    b.delete(g.ref);
+    b.set(saldo(), { masuk: increment(-total) }, { merge: true });
+  });
+}
+
+async function kelola() {
+  const t = el("p", "Memuat…", "info");
+  isi.replaceChildren(t);
+  const [tagihan, keluar, log] = await Promise.all(["kas_tagihan", "kas_keluar", "log"].map(n => ambil(collection(db(), n))));
+  if (!t.isConnected) return;
+  log.sort((a, b) => b.waktu.seconds - a.waktu.seconds);
+
+  isi.replaceChildren(el("h3", "Tagihan kas"));
+  tagihan.forEach(g => isi.append(kartu(g.nama, rp(g.nominal),
+    tombol("Ubah", async () => {
+      const nama = prompt("Nama tagihan:", g.nama);
+      if (!nama?.trim()) return;
+      const ada = (await bayarDari(g.id)).length;
+      let nominal = g.nominal;
+      if (ada) alert("Sudah ada yang bayar, jadi hanya nama yang bisa diubah.");
+      else nominal = Math.round(Number(prompt("Nominal:", g.nominal)));
+      if (!(nominal > 0)) return;
+      await simpan(b => b.update(g.ref, { nama: nama.trim(), nominal }));
+      await kelola();
+    }),
+    tombol("Hapus", async () => {
+      if (!confirm("Hapus " + g.nama + " beserta semua centangnya?")) return;
+      await hapusTagihan(g); await kelola();
+    }))));
+
+  isi.append(el("h3", "Pengeluaran"));
+  keluar.forEach(k => isi.append(kartu(rp(k.jumlah), k.keterangan,
+    tombol("Ubah", async () => {
+      const keterangan = prompt("Keterangan:", k.keterangan);
+      if (!keterangan?.trim()) return;
+      const jumlah = Math.round(Number(prompt("Jumlah:", k.jumlah)));
+      if (!jumlah) return;
+      await simpan(b => {
+        b.update(k.ref, { keterangan: keterangan.trim(), jumlah });
+        b.set(saldo(), { keluar: increment(jumlah - k.jumlah) }, { merge: true });
+      });
+      await kelola();
+    }),
+    tombol("Hapus", async () => {
+      if (!confirm("Hapus pengeluaran " + k.keterangan + "?")) return;
+      await simpan(b => { b.delete(k.ref); b.set(saldo(), { keluar: increment(-k.jumlah) }, { merge: true }); });
+      await kelola();
+    }))));
+
+  isi.append(el("h3", "Mulai ulang"), tombol("Reset semua kas", async () => {
+    if (prompt("Semua data kas akan hilang. Ketik HAPUS:") !== "HAPUS") return;
+    for (const g of tagihan) await hapusTagihan(g);
+    await hapusBanyak(keluar);
+    await simpan(b => b.set(saldo(), { masuk: 0, keluar: 0 }));
+    await kelola();
+  }));
+
+  isi.append(el("h3", "Riwayat aktivitas"), tombol("Hapus semua riwayat", async () => {
+    if (!confirm("Hapus semua riwayat?")) return;
+    await hapusBanyak(log); await kelola();
+  }));
+  log.slice(0, 50).forEach(d => isi.append(kartu(d.aksi, "oleh " + d.oleh,
+    tombol("Hapus", async () => { await simpan(b => b.delete(d.ref)); await kelola(); }))));
+}
+
+new MutationObserver(async () => {
+  const keluar = [...isi.querySelectorAll("button")].find(b => b.textContent === "Keluar");
+  if (!keluar || keluar.dataset.kelola) return;
+  keluar.dataset.kelola = "1";
+  const pemilik = (await getDoc(doc(db(), "pemilik", getAuth(getApp()).currentUser.uid))).exists();
+  if (pemilik && keluar.isConnected) keluar.before(tombol("Kelola data", kelola));
+}).observe(isi, { childList: true, subtree: true });
+    </script>
