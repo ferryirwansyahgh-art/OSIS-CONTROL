@@ -1138,3 +1138,20 @@ nav button.aktif{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff}
   new MutationObserver(hias).observe($("isi"), { childList: true, subtree: true });
 })();
 </script>
+<script>
+document.getElementById("lupa").onclick = () => {
+  const a = new (window.AudioContext || window.webkitAudioContext)();
+  const o = a.createOscillator(), g = a.createGain(), t = a.currentTime;
+  o.frequency.setValueAtTime(180, t);
+  o.frequency.exponentialRampToValueAtTime(900, t + 0.35);
+  g.gain.setValueAtTime(0.4, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+  o.connect(g).connect(a.destination);
+  o.start(t); o.stop(t + 0.45);
+  const d = document.createElement("div");
+  d.style.cssText = "position:fixed;inset:0;z-index:99;display:flex;align-items:center;padding:28px;background:#041552CC";
+  d.innerHTML = '<div class="kartu" style="width:100%;text-align:center;background:#fff;color:#0A1F5C"><h2>Woopp!!</h2><p>Silahkan hubungi Pendiri Mobva Utama Group</p><button type="button">Mengerti</button></div>';
+  d.querySelector("button").onclick = () => { d.remove(); a.close(); };
+  document.body.append(d);
+};
+</script>
