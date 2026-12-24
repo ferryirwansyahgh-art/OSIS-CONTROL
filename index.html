@@ -2392,3 +2392,124 @@ img.smart{display:block;mix-blend-mode:screen}
   });
 })();
 </script>
+<style id="mv2">
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
+:root{color-scheme:light;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2345E0FF'/%3E%3Cstop offset='1' stop-color='%230552E0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='%23022A7A' d='M8 10h20l24 21 24-21h20v68H76V38L52 59 28 38v40H8z'/%3E%3Cpath fill='url(%23b)' d='M5 5h20l25 22L75 5h20v68H77V29L50 53 23 29v44H5z'/%3E%3Cpath fill='%23FFFFFF' d='M5 30l18 16v27H5z'/%3E%3C/svg%3E")}
+body,input,select,textarea,button{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+body{background:linear-gradient(180deg,#041552 0,#0A3BB5 220px,#EAF2FF 460px) no-repeat #EAF2FF;color:#0A1F5C;min-height:100vh}
+.wadah{padding-bottom:120px}
+h1,h2,h3{font-family:inherit;letter-spacing:0}
+footer{margin:0 -4px 14px;padding-top:14px;color:#D6E4FF;font-size:.72rem;line-height:1.7}
+footer b{color:#fff}
+.atasbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;color:#BFD3FF;font-size:.68rem}
+.atasbar>div:first-child{background:var(--m) left center/54px no-repeat;padding-left:64px}
+.atasbar img{width:130px;display:block;mix-blend-mode:screen;margin-bottom:4px}
+.atasbar button{width:44px;height:44px;margin:0 0 0 6px;padding:0;background:#FFFFFF1F;box-shadow:none;border:1px solid #FFFFFF33}
+.merek{display:none}
+.kepala{position:relative;min-height:150px;margin:0 0 16px;padding:28px 120px 28px 22px;border-radius:26px;border:1px solid #6FB4FF66;background:radial-gradient(circle at 90% 20%,#2F8BFF,transparent 55%),linear-gradient(135deg,#06226E,#0A4BD8);box-shadow:0 14px 30px #0A3BB555}
+.kepala::after{content:"";position:absolute;right:16px;top:50%;width:96px;height:80px;margin-top:-40px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 8px 14px #00C2FF88)}
+.kepala h2{font-size:1.25rem;line-height:1.3}
+.kartu{background:#FFFFFFCC;border:1px solid #fff;border-radius:22px;box-shadow:0 10px 26px #1550C81F;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.info{color:#566A9E}
+input,select,textarea{background:#fff;border:1px solid #CBDCFF;border-radius:16px}
+button{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff;border:0;border-radius:18px;box-shadow:0 8px 18px #1464FF40;font-weight:700}
+button.teks{background:#FFFFFFD9;color:#0A3BB5;border:1px solid #fff;box-shadow:0 8px 20px #1550C824}
+button:active{transform:scale(.97)}
+#isi{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-content:start}
+#isi>*{grid-column:1/-1;min-width:0}
+#isi>.angka{display:grid;grid-template-columns:repeat(3,1fr)}
+#isi>button.ubin{grid-column:auto;display:flex;align-items:center;gap:10px;min-height:84px;text-align:left;font-size:.9rem;padding:12px;line-height:1.3}
+.ubin::before,nav button::before{content:"";flex:none;width:32px;height:32px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#isi>button.ubin.teks::before{background:#0B5CFF}
+#isi>button.keluar{grid-column:1/-1;justify-content:center;order:9;background:linear-gradient(135deg,#FFF0F3,#FFC7D1);color:#E0173E}
+#isi>button.keluar.teks::before{background:#E0173E}
+#isi:has(>.keluar)>.kartu{display:none}
+nav{left:10px;right:10px;bottom:10px;border-radius:26px;background:#FFFFFFE6;border:1px solid #fff;box-shadow:0 10px 30px #0A3BB540;backdrop-filter:blur(16px);padding:6px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 2px;background:none;color:#4A5E94;box-shadow:none;border:0;font-size:.72rem}
+nav button::before{width:24px;height:24px}
+nav button.aktif{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff}
+#sambut{position:fixed;inset:0;z-index:50;overflow:auto;display:flex;flex-direction:column;text-align:center;padding:24px 26px;color:#fff;background:radial-gradient(circle at 80% 30%,#2F8BFF,transparent 50%),linear-gradient(160deg,#041552,#0A4BD8)}
+#sambut small{color:#D6E4FF;line-height:1.7;font-size:.75rem}
+#sambut .tengah{margin:auto 0;padding:32px 20px;border-radius:30px;background:#FFFFFF17;border:1px solid #FFFFFF40;backdrop-filter:blur(16px)}
+#sambut img{width:100%;max-width:250px;mix-blend-mode:screen}
+#sambut h2{font-size:1.3rem;margin:16px 0 22px}
+#sambut button.teks{background:transparent;color:#fff;border:1px solid #fff}
+#sambut #keMasuk{background:#fff;color:#0A3BB5}
+#sambut .tengah::before,#gerbang .logo::before{content:"";display:block;width:110px;height:88px;margin:0 auto 12px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 8px 14px #00C2FF88)}
+#gerbang{color:#fff}
+#gerbang .logo{padding:10px 0}
+#gerbang .logo>*{display:none}
+#gerbang .logo>img{display:block;width:100%;max-width:230px;margin:auto;mix-blend-mode:screen}
+#gerbang h2{text-align:center}
+#gerbang .sub{text-align:center;color:#D6E4FF}
+#form{background:#FFFFFFF2;color:#0A1F5C;border-radius:28px;padding:12px 20px 20px;margin-top:18px;box-shadow:0 20px 40px #04155255}
+#form label{display:block;margin-top:12px;font-size:.85rem;font-weight:700}
+#form #lihat,#form #lupa{width:auto;padding:8px 0;background:none;box-shadow:none;border:0}
+#gerbang .pesan{color:#C4002B;background:#fff;border-radius:12px;padding:8px}
+#gerbang .pesan:empty{display:none}
+</style>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), q = s => document.querySelector(s);
+  document.querySelectorAll("style").forEach(s => { if (s.parentElement !== document.head && s.id !== "mv2") s.remove(); });
+  const teks = "Developer Mobva Utama Group<br>Proudly powered by Managed <b>Ferry Irwansyah</b><br>(Pendiri MOBVA)";
+  const kaki = q("footer"); kaki.innerHTML = teks; q(".wadah").prepend(kaki);
+  const logo = () => Object.assign(new Image(), { src: "file_00000000023092119089613e7c1ffb23.png", alt: "MOBVA", className: "logomobva", onerror() { this.onerror = null; this.src = "logo.png"; } });
+  document.querySelectorAll(".logomobva, .atasbar").forEach(e => e.remove());
+  q(".logo").prepend(logo());
+
+  if (!q("#gerbang .sub")) {
+    const h = document.createElement("h2"), p = document.createElement("p");
+    p.className = "sub"; $("form").before(h, p);
+    const tulis = () => { const d = !$("ekstra").hidden; h.textContent = d ? "Daftar Anggota" : "Selamat Datang!"; p.textContent = d ? "Lengkapi data diri Anda" : "Masuk ke akun Anda"; };
+    tulis(); $("ganti").addEventListener("click", () => setTimeout(tulis));
+  }
+  [["nama", "Nama Pengguna"], ["sandi", "Kata Sandi"], ["jabatan", "Jabatan"], ["kode", "Kode Pendaftaran"]].forEach(([id, t]) => {
+    if (!q(`label[for=${id}]`)) $(id).insertAdjacentHTML("beforebegin", `<label for="${id}">${t}</label>`);
+  });
+  if (!$("lupa")) {
+    $("lihat").insertAdjacentHTML("afterend", '<button type="button" class="teks" id="lupa">Lupa kata sandi?</button>');
+    $("lupa").onclick = () => alert("Silakan hubungi pengurus OSIS.");
+  }
+
+  $("sambut")?.remove();
+  document.body.insertAdjacentHTML("beforeend", `<div id="sambut"><small>${teks}</small>
+    <div class="tengah"><h2>Sistem Digitalisasi Anggota</h2>
+    <button type="button" id="keMasuk">Masuk</button><button type="button" class="teks" id="keDaftar">Daftar</button></div></div>`);
+  q("#sambut .tengah").prepend(logo());
+  const buka = d => { if ($("ekstra").hidden === d) $("ganti").click(); $("sambut").remove(); };
+  $("keMasuk").onclick = () => buka(false);
+  $("keDaftar").onclick = () => buka(true);
+
+  const svg = d => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill-rule='evenodd' d='${d}'/></svg>`)}")`;
+  const P = {
+    home: "M3 11l9-8 9 8v10h-6v-6H9v6H3z", absen: "M4 3h16v18H4zM8 8v2h8V8zM8 13v2h8v-2z",
+    cal: "M7 2h2v3h6V2h2v3h4v17H3V5h4zM5 10v10h14V10z", grid: "M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z",
+    user: "M12 3a5 5 0 110 10 5 5 0 010-10zM3 22c0-10 18-10 18 0z", users: "M9 4a4 4 0 110 8 4 4 0 010-8zM1 21c0-9 16-9 16 0zM17 7a3 3 0 110 6 3 3 0 010-6zM18 15c4 0 6 2 6 6h-5z",
+    jam: "M12 2a10 10 0 110 20 10 10 0 010-20zM11 6v7l5 3 1-2-4-2V6z", kunci: "M15 2a7 7 0 11-2 14l-2 2H9v2H7v2H2v-4l6-7a7 7 0 017-9zM17 5a2 2 0 100 4 2 2 0 000-4z",
+    folder: "M2 4h8l2 3h10v13H2z", perisai: "M12 2l9 4v6c0 5-4 9-9 10-5-1-9-5-9-10V6z",
+    dompet: "M3 5h16v3h2v12H3zM16 12v4h3v-4z", toa: "M3 9h5l11-6v18L8 15H3z", keluar: "M3 3h10v4h-2V5H5v14h6v-2h2v4H3zM16 7l5 5-5 5v-4H9v-2h7z"
+  };
+  const ikon = { "Absen atau izin": P.absen, "Rekap saya": P.users, "Kas OSIS": P.dompet, "Semua pengumuman": P.toa, "Kelola pengumuman": P.toa, "Rekap kehadiran": P.users, "Persetujuan anggota": P.users, "Riwayat aktivitas": P.jam, "Atur pengurus": P.perisai, "Usulkan pengganti": P.users, "Kelola data": P.folder, "Ganti sandi": P.kunci, "Keluar": P.keluar };
+  const menu = { beranda: P.home, absensi: P.absen, agenda: P.cal, program: P.grid, profil: P.user };
+  document.querySelectorAll("nav button").forEach(b => b.style.setProperty("--i", svg(menu[b.dataset.h])));
+
+  const bar = document.createElement("div");
+  bar.className = "atasbar";
+  bar.innerHTML = '<div>Smart • Reliable • Modern</div><div style="display:flex"><button type="button" aria-label="Pengumuman">🔔</button><button type="button" aria-label="Profil">⚙️</button></div>';
+  bar.firstChild.prepend(logo());
+  const [lonceng, gerigi] = bar.querySelectorAll("button");
+  lonceng.onclick = () => q("[data-h=beranda]").click();
+  gerigi.onclick = () => q("[data-h=profil]").click();
+  q(".kepala").before(bar);
+
+  const hias = () => $("isi").querySelectorAll("button").forEach(b => {
+    const d = ikon[b.textContent];
+    if (!d) return;
+    b.classList.add("ubin");
+    b.classList.toggle("keluar", b.textContent === "Keluar");
+    b.style.setProperty("--i", svg(d));
+  });
+  new MutationObserver(hias).observe($("isi"), { childList: true, subtree: true });
+})();
+    </script>
