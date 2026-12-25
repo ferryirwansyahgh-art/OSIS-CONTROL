@@ -965,3 +965,120 @@ document.getElementById("lupa").onclick = () => {
 </script>
 </body>
 </html>
+<style>
+.avatar{width:92px;height:92px;border-radius:50%;object-fit:cover;border:3px solid #7CD4FF;display:block;background:#fff}
+.kepala .avatar{position:absolute;right:18px;top:50%;margin-top:-46px}
+.kepala.berfoto::after{display:none}
+.kartu .avatar{width:64px;height:64px;margin-bottom:8px}
+.cek{display:flex;align-items:center;gap:8px;margin-top:10px}
+.cek input{width:auto;margin:0}
+</style>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, getDocs, setDoc, addDoc, deleteDoc, collection, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id), isi = $("isi"), app = $("app");
+const db = () => getFirestore(getApp());
+const uid = () => getAuth(getApp()).currentUser.uid;
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+const tombol = (teks, aksi, kelas = "teks") => {
+  const b = el("button", teks, kelas); b.type = "button";
+  b.onclick = async () => { b.disabled = true; try { await aksi(); } catch (e) { alert("Gagal: " + (e.code || e.message)); } b.disabled = false; };
+  return b;
+};
+const ambil = async n => (await getDocs(collection(db(), n))).docs.map(d => ({ id: d.id, ref: d.ref, ...d.data() }));
+const petugas = async () => (await getDoc(doc(db(), "petugas", uid()))).exists();
+const gambar = src => { const i = el("img", "", "avatar"); i.src = src; i.alt = "Foto profil"; return i; };
+const tunggu = () => { const t = el("p", "Memuat…", "info"); isi.replaceChildren(t); scrollTo(0, 0); return t; };
+
+function pasang(src) {
+  const kepala = document.querySelector(".kepala");
+  kepala.querySelector(".avatar")?.remove();
+  kepala.classList.toggle("berfoto", !!src);
+  if (src) kepala.append(gambar(src));
+}
+new MutationObserver(async () => {
+  if (app.hidden) return;
+  try { pasang((await getDoc(doc(db(), "foto", uid()))).data()?.data); } catch (e) { console.warn(e); }
+}).observe(app, { attributes: true, attributeFilter: ["hidden"] });
+
+async function kecilkan(file) {
+  const g = await createImageBitmap(file), sisi = Math.min(g.width, g.height);
+  const c = document.createElement("canvas"); c.width = c.height = 240;
+  c.getContext("2d").drawImage(g, (g.width - sisi) / 2, (g.height - sisi) / 2, sisi, sisi, 0, 0, 240, 240);
+  return c.toDataURL("image/jpeg", 0.75);
+}
+
+async function foto() {
+  const t = tunggu();
+  const saya = (await getDoc(doc(db(), "foto", uid()))).data()?.data;
+  const bos = await petugas();
+  const [orang, semua] = bos ? await Promise.all([ambil("anggota"), ambil("foto")]) : [[], []];
+  if (!t.isConnected) return;
+  const pilih = el("input"); pilih.type = "file"; pilih.accept = "image/*";
+  pilih.onchange = async () => {
+    if (!pilih.files[0]) return;
+    try {
+      const data = await kecilkan(pilih.files[0]);
+      await setDoc(doc(db(), "foto", uid()), { data });
+      pasang(data); await foto();
+    } catch (e) { alert("Gagal menyimpan foto: " + (e.code || e.message)); }
+  };
+  isi.replaceChildren(el("h3", "Foto profil"));
+  if (saya) isi.append(gambar(saya));
+  isi.append(el("p", "Pilih foto dari galeri:", "info"), pilih);
+  if (saya) isi.append(tombol("Hapus foto", async () => { await deleteDoc(doc(db(), "foto", uid())); pasang(); await foto(); }));
+  if (!bos) return;
+  isi.append(el("h3", "Foto anggota"));
+  orang.filter(o => o.status === "disetujui").forEach(o => {
+    const f = semua.find(x => x.id === o.id), k = el("div", "", "kartu");
+    if (f) k.append(gambar(f.data));
+    k.append(el("h3", o.nama), el("p", f ? o.jabatan : o.jabatan + " • belum ada foto", "info"));
+    if (f) k.append(tombol("Hapus foto ini", async () => { if (confirm("Hapus foto " + o.nama + "?")) { await deleteDoc(f.ref); await foto(); } }));
+    isi.append(k);
+  });
+}
+
+async function saran() {
+  const t = tunggu();
+  const bos = await petugas();
+  const daftar = bos ? await ambil("saran") : [];
+  if (!t.isConnected) return;
+  const pesan = el("textarea"); pesan.rows = 5; pesan.maxLength = 500; pesan.placeholder = "Tulis saran atau keluhan (maks. 500 huruf)";
+  const anonim = el("input"); anonim.type = "checkbox";
+  const cek = el("label", "", "cek"); cek.append(anonim, "Kirim tanpa nama");
+  isi.replaceChildren(el("h3", "Kotak saran"), pesan, cek, tombol("Kirim saran", async () => {
+    const teks = pesan.value.trim();
+    if (!teks) return alert("Tulis sarannya dulu.");
+    const data = { teks, nama: "Anonim", waktu: serverTimestamp() };
+    if (!anonim.checked) {
+      data.nama = (await getDoc(doc(db(), "anggota", uid()))).data()?.nama || "Pengurus";
+      data.uid = uid();
+    }
+    await addDoc(collection(db(), "saran"), data);
+    alert("Saran terkirim. Terima kasih!");
+    await saran();
+  }, ""));
+  if (!bos) return;
+  isi.append(el("h3", "Saran masuk"));
+  if (!daftar.length) isi.append(el("p", "Belum ada saran.", "info"));
+  daftar.sort((a, b) => b.waktu.seconds - a.waktu.seconds).forEach(d => {
+    const k = el("div", "", "kartu");
+    k.append(el("h3", d.nama), el("p", d.teks, "info"), el("p", d.waktu.toDate().toLocaleString("id-ID"), "info"),
+      tombol("Hapus", async () => { if (confirm("Hapus saran ini?")) { await deleteDoc(d.ref); await saran(); } }));
+    isi.append(k);
+  });
+}
+
+const ikon = d => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='${d}'/></svg>`)}")`;
+new MutationObserver(() => {
+  const keluar = [...isi.querySelectorAll("button")].find(b => b.textContent === "Keluar");
+  if (!keluar || isi.querySelector("#fotoBtn")) return;
+  const a = tombol("Foto profil", foto, "teks ubin"), b = tombol("Kotak saran", saran, "teks ubin");
+  a.id = "fotoBtn";
+  a.style.setProperty("--i", ikon("M12 3a5 5 0 110 10 5 5 0 010-10zM3 22c0-10 18-10 18 0z"));
+  b.style.setProperty("--i", ikon("M3 9h5l11-6v18L8 15H3z"));
+  keluar.before(a, b);
+}).observe(isi, { childList: true, subtree: true });
+    </script>
