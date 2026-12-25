@@ -1200,38 +1200,52 @@ new MutationObserver(() => {
   layar.innerHTML = '<div class="ajak">KETUK UNTUK MEMBUKA</div>';
   document.body.append(layar);
 
-    function suara() {
+      function suara() {
     const a = new (window.AudioContext || window.webkitAudioContext)();
-    const utama = a.createDynamicsCompressor();
-    utama.connect(a.destination);
-    const nada = (f, mulai, lama, keras, jenis, saring, naik) => {
+    const utama = a.createDynamicsCompressor(), volume = a.createGain();
+    volume.gain.value = 0.8;
+    volume.connect(utama).connect(a.destination);
+    const gema = a.createConvolver();
+    const isiGema = a.createBuffer(2, a.sampleRate * 3, a.sampleRate);
+    for (let c = 0; c < 2; c++) {
+      const d = isiGema.getChannelData(c);
+      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    }
+    gema.buffer = isiGema;
+    const kadarGema = a.createGain();
+    kadarGema.gain.value = 0.35;
+    gema.connect(kadarGema).connect(volume);
+    const nada = (f, mulai, lama, keras, jenis, naik) => {
       const o = a.createOscillator(), s = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + mulai;
       o.type = jenis; o.frequency.value = f;
-      s.type = "lowpass"; s.frequency.value = saring;
+      s.type = "lowpass"; s.frequency.value = 1400;
       g.gain.setValueAtTime(0.001, t);
       g.gain.exponentialRampToValueAtTime(keras, t + naik);
-      g.gain.setValueAtTime(keras, t + lama * 0.6);
+      g.gain.setValueAtTime(keras, t + lama * 0.55);
       g.gain.exponentialRampToValueAtTime(0.001, t + lama);
-      o.connect(s).connect(g).connect(utama);
+      o.connect(s).connect(g);
+      g.connect(volume); g.connect(gema);
       o.start(t); o.stop(t + lama);
     };
-    const terompet = (f, mulai, lama) =>
-      [f, f * 1.004].forEach(x => nada(x, mulai, lama, 0.09, "sawtooth", 1800, 0.06));
     const gesek = (akor, mulai, lama) =>
-      akor.forEach(f => [f * 0.997, f * 1.003].forEach(x => nada(x, mulai, lama, 0.03, "sawtooth", 900, 0.5)));
-    const gendang = mulai => nada(65, mulai, 1.4, 0.45, "sine", 400, 0.02);
+      akor.forEach(f => [f * 0.998, f * 1.002].forEach(x => nada(x, mulai, lama, 0.04, "triangle", 0.9)));
+    const tiup = (f, mulai, lama) => {
+      nada(f, mulai, lama, 0.11, "triangle", 0.35);
+      nada(f, mulai, lama, 0.02, "sawtooth", 0.5);
+    };
+    const gendang = mulai => nada(65, mulai, 2, 0.25, "sine", 0.08);
 
-    gesek([131, 196, 262, 330], 0, 2.6);
-    gesek([175, 262, 349, 440], 2.4, 2);
-    gesek([196, 294, 392, 494], 4.2, 1.4);
-    gesek([131, 196, 262, 330], 5.4, 2.4);
-    [[392, 0.5, 0.25], [392, 0.8, 0.25], [392, 1.1, 0.3], [523, 1.45, 0.9],
-     [440, 2.5, 0.35], [523, 2.9, 0.35], [698, 3.3, 0.9],
-     [587, 4.3, 0.5], [784, 4.85, 0.5],
-     [523, 5.4, 2.2], [659, 5.4, 2.2], [784, 5.4, 2.2]].forEach(n => terompet(...n));
-    gendang(0.1); gendang(1.45); gendang(5.4);
-    setTimeout(() => a.close(), 8500);
-      }  layar.onclick = () => {
+    gesek([131, 196, 262, 330], 0.2, 2.6);  tiup(392, 0.3, 2);
+    gesek([175, 262, 349, 440], 2, 2);      tiup(523, 2, 1.6);
+    gesek([165, 247, 330, 392], 3.2, 2.2);  tiup(587, 3.2, 1.8);
+    gesek([175, 220, 349, 440], 4.8, 2.6);  tiup(698, 4.8, 2.2);
+    gesek([131, 262, 330, 392, 523], 6.8, 4.6);
+    [523, 659, 784].forEach(f => tiup(f, 6.8, 4.4));
+    gendang(0.3); gendang(2); gendang(6.8);
+    setTimeout(() => a.close(), 13000);
+  }
+
+  layar.onclick = () => {
     layar.onclick = null;
     try { suara(); } catch (e) {}
     const isi = document.createElement("div");
@@ -1250,9 +1264,14 @@ new MutationObserver(() => {
     const p = document.createElement("p");
     p.innerHTML = "Didirikan oleh<b>Ferry Irwansyah</b>Pemilik Mobva Utama";
     isi.append(p);
+    const waktu = [0.3, 2, 3.2, 4.8, 6.8];
+    [...isi.children].forEach((e, i) => {
+      e.style.animationDelay = waktu[i] + "s";
+      e.style.animationDuration = "1.6s";
+    });
     layar.replaceChildren(isi);
     const selesai = () => { layar.classList.add("tutup"); setTimeout(() => layar.remove(), 900); };
-    setTimeout(selesai, 7200);
+    setTimeout(selesai, 11000);
     setTimeout(() => { layar.onclick = selesai; }, 600);
   };
 })();
