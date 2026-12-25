@@ -1205,16 +1205,15 @@ new MutationObserver(() => {
     const utama = a.createDynamicsCompressor(), volume = a.createGain();
     volume.gain.value = 0.8;
     volume.connect(utama).connect(a.destination);
-    const gema = a.createConvolver();
-    const isiGema = a.createBuffer(2, a.sampleRate * 3, a.sampleRate);
-    for (let c = 0; c < 2; c++) {
-      const d = isiGema.getChannelData(c);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
-    }
-    gema.buffer = isiGema;
-    const kadarGema = a.createGain();
-    kadarGema.gain.value = 0.35;
-    gema.connect(kadarGema).connect(volume);
+        const gema = a.createDelay(1), saringGema = a.createBiquadFilter();
+    const ulang = a.createGain(), kadarGema = a.createGain();
+    gema.delayTime.value = 0.28;
+    saringGema.type = "lowpass"; saringGema.frequency.value = 1200;
+    ulang.gain.value = 0.45;
+    kadarGema.gain.value = 0.45;
+    gema.connect(saringGema);
+    saringGema.connect(ulang).connect(gema);
+    saringGema.connect(kadarGema).connect(volume);
     const nada = (f, mulai, lama, keras, jenis, naik) => {
       const o = a.createOscillator(), s = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime + mulai;
       o.type = jenis; o.frequency.value = f;
