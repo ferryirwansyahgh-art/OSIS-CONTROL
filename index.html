@@ -1174,3 +1174,76 @@ new MutationObserver(() => {
   };
 })();
     </script>
+<style>
+#intro{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:#fff;background:radial-gradient(circle at 50% 42%,#0A4BD8,#041552 55%,#01061C);transition:opacity .8s}
+#intro.tutup{opacity:0;pointer-events:none}
+#intro .ajak{letter-spacing:.2em;font-size:.85rem;color:#7CE7FF;animation:kedip 1.4s infinite}
+#intro .isi>*{opacity:0;display:block;margin-left:auto;margin-right:auto}
+#intro .m{width:190px;height:104px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 0 26px #2FB8FF);animation:muncul 1.2s .3s cubic-bezier(.2,1.6,.4,1) forwards}
+#intro .isi img{width:270px;mix-blend-mode:screen}
+#intro .isi img.smart{width:220px;margin-top:-26px;mix-blend-mode:normal}
+#intro .isi .logomobva{animation:naik .9s 1.5s forwards}
+#intro .isi .smart{animation:naik .9s 2s forwards}
+#intro .isi .visi{margin-top:16px;letter-spacing:.06em;line-height:1.8;font-size:.95rem;font-weight:600;color:#EAF2FF;border-top:1px solid #7CE7FF66;border-bottom:1px solid #7CE7FF66;padding:10px 6px;animation:naik 1.1s 2.9s forwards}
+#intro .visi b{color:#7CE7FF;font-size:1.15em}
+#intro .isi p{margin-top:24px;line-height:1.9;font-size:.95rem;color:#D6E4FF;animation:naik 1s 4.2s forwards}
+#intro .isi p b{display:block;font-size:1.5rem;color:#7CE7FF;text-shadow:0 0 18px #2FB8FF}
+@keyframes muncul{from{opacity:0;transform:scale(3);filter:blur(18px)}to{opacity:1;transform:scale(1)}}
+@keyframes naik{from{opacity:0;transform:translateY(26px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes kedip{50%{opacity:.25}}
+</style>
+<script>
+(() => {
+  document.querySelectorAll("#intro").forEach(e => e.remove());
+  const layar = document.createElement("div");
+  layar.id = "intro";
+  layar.innerHTML = '<div class="ajak">KETUK UNTUK MEMBUKA</div>';
+  document.body.append(layar);
+
+  function suara() {
+    const a = new (window.AudioContext || window.webkitAudioContext)();
+    const nada = (f, mulai, lama, keras, naik = 0.05, jenis = "sine") => {
+      const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + mulai;
+      o.type = jenis; o.frequency.value = f;
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(keras, t + naik);
+      g.gain.exponentialRampToValueAtTime(0.001, t + lama);
+      o.connect(g).connect(a.destination);
+      o.start(t); o.stop(t + lama);
+    };
+    [131, 196, 262, 330].forEach(f => nada(f, 0, 3.4, 0.12, 1.2, "triangle"));
+    nada(65, 0.4, 2, 0.5);
+    [523, 659, 784, 1047].forEach((f, i) => nada(f, 1.5 + i * 0.22, 1.8, 0.14));
+    [175, 262, 349, 440].forEach(f => nada(f, 3.1, 1.8, 0.1, 0.4, "triangle"));
+    [196, 294, 392, 494].forEach(f => nada(f, 4.3, 1.4, 0.1, 0.3, "triangle"));
+    [131, 262, 330, 392, 523, 1047].forEach(f => nada(f, 5.3, 2.4, 0.11, 0.15, "triangle"));
+    nada(65, 5.3, 2, 0.45);
+    setTimeout(() => a.close(), 8000);
+  }
+
+  layar.onclick = () => {
+    layar.onclick = null;
+    try { suara(); } catch (e) {}
+    const isi = document.createElement("div");
+    isi.className = "isi";
+    const m = document.createElement("span");
+    m.className = "m";
+    isi.append(m);
+    [".logomobva", ".smart"].forEach(s => {
+      const g = document.querySelector(s);
+      if (g) isi.append(g.cloneNode());
+    });
+    const visi = document.createElement("div");
+    visi.className = "visi";
+    visi.innerHTML = "<b>M</b>ultifungsi <b>O</b>perasional <b>B</b>erbasis<br><b>V</b>isi <b>A</b>plikasi";
+    isi.append(visi);
+    const p = document.createElement("p");
+    p.innerHTML = "Didirikan oleh<b>Ferry Irwansyah</b>Pemilik Mobva Utama";
+    isi.append(p);
+    layar.replaceChildren(isi);
+    const selesai = () => { layar.classList.add("tutup"); setTimeout(() => layar.remove(), 900); };
+    setTimeout(selesai, 7200);
+    setTimeout(() => { layar.onclick = selesai; }, 600);
+  };
+})();
+</script>
