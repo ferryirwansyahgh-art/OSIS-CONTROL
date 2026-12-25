@@ -1082,3 +1082,29 @@ new MutationObserver(() => {
   keluar.before(a, b);
 }).observe(isi, { childList: true, subtree: true });
     </script>
+<style>
+#isi>button.ubin.warna{color:#fff;border:1px solid #FFFFFF66;box-shadow:0 10px 22px #0A3BB540}
+#isi>button.ubin.warna::before{background:#fff}
+</style>
+<script>
+(() => {
+  const warna = {
+    "Absen atau izin": "#12B76A,#05805A", "Rekap saya": "#7A5AF8,#4A1FB8",
+    "Kas OSIS": "#F79009,#C4520A", "Semua pengumuman": "#F63D8C,#B5125E",
+    "Kelola pengumuman": "#F63D8C,#B5125E", "Rekap kehadiran": "#1479FF,#0646D8",
+    "Persetujuan anggota": "#0BA5C9,#06708F", "Riwayat aktivitas": "#6172F3,#3538CD",
+    "Atur pengurus": "#12A594,#08706A", "Usulkan pengganti": "#12A594,#08706A",
+    "Kelola data": "#EF6820,#B93815", "Ganti sandi": "#D444F1,#8E1FA8",
+    "Foto profil": "#2E90FA,#1849A9", "Kotak saran": "#66B61C,#3B7C0F"
+  };
+  const isi = document.getElementById("isi");
+  const warnai = () => isi.querySelectorAll("button").forEach(b => {
+    const w = warna[b.textContent];
+    if (!w) return;
+    b.classList.add("warna");
+    b.style.background = `linear-gradient(135deg,${w})`;
+  });
+  new MutationObserver(warnai).observe(isi, { childList: true, subtree: true });
+  warnai();
+})();
+</script>
