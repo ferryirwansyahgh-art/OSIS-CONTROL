@@ -10,6 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="MOBVA">
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
 *{box-sizing:border-box;margin:0}
 body{background:#F2F6FF;color:#08215A;font:16px/1.5 system-ui,sans-serif}
 .wadah{max-width:440px;margin:auto;padding:0 18px 100px}
@@ -35,6 +36,66 @@ nav button{background:none;color:#5B6B95;margin:0;font-size:.78rem;padding:10px 
 nav button.aktif{background:#E3EDFF;color:#0A45B8}
 footer{text-align:center;color:#0A55DA;font-size:.8rem;margin-top:28px}
 [hidden]{display:none!important}
+:root{color-scheme:light;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='225 232 363 199'%3E%3Cdefs%3E%3ClinearGradient id='p' gradientUnits='userSpaceOnUse' x1='0' y1='234' x2='0' y2='429'%3E%3Cstop offset='0' stop-color='%23EEEEF2'/%3E%3Cstop offset='.3' stop-color='%23D8D8E2'/%3E%3Cstop offset='.58' stop-color='%2384869C'/%3E%3Cstop offset='.75' stop-color='%23A9ABC0'/%3E%3Cstop offset='1' stop-color='%23E4E4EC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23p)' stroke='%23DDDDE6' stroke-width='3' d='M227 234H262Q276 235 288 243L406 326L524 243Q536 235 550 234H586V286H566Q555 287 545 294L406 385L268 294Q258 287 247 286H227ZM227 292L294 331V429H227ZM586 292V429H518V332ZM316 350L406 408L497 350V371L406 429L316 371Z'/%3E%3C/svg%3E")}
+body,input,select,textarea,button{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+body{background:linear-gradient(180deg,#041552 0,#0A3BB5 220px,#EAF2FF 460px) no-repeat #EAF2FF;color:#0A1F5C;min-height:100vh}
+.wadah{padding-bottom:120px}
+h1,h2,h3{font-family:inherit;letter-spacing:0}
+.wadah footer,#sambut small{display:block;margin:0 0 16px;padding:14px 12px;text-align:center;font-size:.8rem;line-height:1.8;color:#fff;border-radius:18px;border:1px solid #7CD4FF;background:linear-gradient(135deg,#06226E,#0A63E8);box-shadow:0 8px 22px #0A63E855}
+.wadah footer b,#sambut small b{color:#7CE7FF;font-size:1rem}
+#gerbang footer{margin:16px 0 0}
+.atasbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-top:14px;color:#BFD3FF;font-size:.68rem}
+.atasbar>div:first-child{background:var(--m) left center/54px no-repeat;padding-left:64px}
+.atasbar img{width:130px;display:block;mix-blend-mode:screen;margin-bottom:4px}
+.atasbar button{width:44px;height:44px;margin:0 0 0 6px;padding:0;background:#FFFFFF1F;box-shadow:none;border:1px solid #FFFFFF33}
+.merek{display:none}
+.kepala{position:relative;min-height:140px;margin:0 0 16px;padding:28px 124px 28px 22px;border-radius:26px;border:1px solid #6FB4FF66;background:radial-gradient(circle at 90% 20%,#2F8BFF,transparent 55%),linear-gradient(135deg,#06226E,#0A4BD8);box-shadow:0 14px 30px #0A3BB555}
+.kepala::after{content:"";position:absolute;right:16px;top:50%;width:100px;height:56px;margin-top:-28px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 8px 14px #00C2FF88)}
+.kepala h2{font-size:1.25rem;line-height:1.3}
+.kartu{background:#FFFFFFCC;border:1px solid #fff;border-radius:22px;box-shadow:0 10px 26px #1550C81F;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.info{color:#566A9E}
+input,select,textarea{background:#fff;border:1px solid #CBDCFF;border-radius:16px}
+button{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff;border:0;border-radius:18px;box-shadow:0 8px 18px #1464FF40;font-weight:700}
+button.teks{background:#FFFFFFD9;color:#0A3BB5;border:1px solid #fff;box-shadow:0 8px 20px #1550C824}
+button:active{transform:scale(.97)}
+#isi{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-content:start}
+#isi>*{grid-column:1/-1;min-width:0}
+#isi>.angka{display:grid;grid-template-columns:repeat(3,1fr)}
+#isi>button.ubin{grid-column:auto;display:flex;align-items:center;gap:10px;min-height:84px;text-align:left;font-size:.9rem;padding:12px;line-height:1.3}
+.ubin::before,nav button::before{content:"";flex:none;width:32px;height:32px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#isi>button.ubin.teks::before{background:#0B5CFF}
+#isi>button.keluar{grid-column:1/-1;justify-content:center;order:9;background:linear-gradient(135deg,#FFF0F3,#FFC7D1);color:#E0173E}
+#isi>button.keluar.teks::before{background:#E0173E}
+#isi:has(>.keluar)>.kartu{display:none}
+nav{left:10px;right:10px;bottom:10px;border-radius:26px;background:#FFFFFFE6;border:1px solid #fff;box-shadow:0 10px 30px #0A3BB540;backdrop-filter:blur(16px);padding:6px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 2px;background:none;color:#4A5E94;box-shadow:none;border:0;font-size:.72rem}
+nav button::before{width:24px;height:24px}
+nav button.aktif{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff}
+#sambut{position:fixed;inset:0;z-index:50;overflow:auto;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px 26px;color:#fff;background:radial-gradient(circle at 80% 30%,#2F8BFF,transparent 50%),linear-gradient(160deg,#041552,#0A4BD8)}
+#sambut .tengah{margin:auto 0;padding:32px 20px;border-radius:30px;background:#FFFFFF17;border:1px solid #FFFFFF40;backdrop-filter:blur(16px)}
+#sambut small{margin:20px 0 0}
+#sambut img{width:100%;max-width:250px;mix-blend-mode:screen}
+#sambut h2{font-size:1.3rem;margin:16px 0 22px}
+#sambut button.teks{background:transparent;color:#fff;border:1px solid #fff}
+#sambut #keMasuk{background:#fff;color:#0A3BB5}
+#sambut .tengah::before,#gerbang .logo::before{content:"";display:block;width:150px;height:82px;margin:0 auto 14px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 8px 14px #00C2FF88)}
+#gerbang{color:#fff}
+#gerbang .logo{padding:24px 0 10px}
+#gerbang .logo>*{display:none}
+#gerbang .logo>img{display:block;width:100%;max-width:230px;margin:auto;mix-blend-mode:screen}
+#gerbang h2{text-align:center}
+#gerbang .sub{text-align:center;color:#D6E4FF;margin-bottom:14px}
+#form{background:#FFFFFFF2;color:#0A1F5C;border-radius:28px;padding:12px 20px 20px;margin-top:4px;box-shadow:0 20px 40px #04155255}
+#form label{display:block;margin-top:12px;font-size:.85rem;font-weight:700}
+#form #lihat,#form #lupa{width:auto;padding:8px 0;background:none;box-shadow:none;border:0}
+#gerbang .pesan{color:#C4002B;background:#fff;border-radius:12px;padding:8px}
+#gerbang .pesan:empty{display:none}
+#form #lupa{float:right}
+#form #kirim{clear:both}
+img.smart{display:block;mix-blend-mode:screen}
+#sambut img.smart{width:81%!important;max-width:202px!important;margin:-24px auto 0}
+#gerbang .logo>img.smart{width:81%!important;max-width:186px!important;margin:-22px auto 0}
+.atasbar img.smart{width:105px!important;margin:-12px 0 6px 14px}
 </style>
 </head>
 <body>
@@ -61,6 +122,7 @@ footer{text-align:center;color:#0A55DA;font-size:.8rem;margin-top:28px}
 </main>
 <footer>Powered by <b>FERRY IRWANSYAH</b></footer>
 </div>
+<!-- ===== APLIKASI UTAMA: login, agenda, absensi ===== -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
@@ -303,6 +365,7 @@ await signOut(auth);
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<!-- ===== QR ABSEN ===== -->
 <script>
 (()=>{
 const isi=document.getElementById("isi");
@@ -364,6 +427,7 @@ function periksa(){
 new MutationObserver(periksa).observe(isi,{childList:true,subtree:true});
 })();
                </script>
+<!-- ===== REKAP SAYA ===== -->
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
@@ -428,6 +492,7 @@ new MutationObserver(() => {
   acuan.after(b);
 }).observe(isi, { childList: true, subtree: true });
           </script>
+<!-- ===== KAS OSIS ===== -->
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
@@ -528,6 +593,7 @@ new MutationObserver(() => {
   acuan.after(b);
 }).observe(isi, { childList: true, subtree: true });
   </script>
+<!-- ===== GANTI SANDI ===== -->
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import { getAuth, EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
@@ -564,6 +630,7 @@ new MutationObserver(() => {
   keluar.before(buat("button", "Ganti sandi", { type: "button", id: "sandiBaru", className: "teks", onclick: form }));
 }).observe(isi, { childList: true, subtree: true });
 </script>
+<!-- ===== ATUR PENGURUS ===== -->
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
@@ -642,6 +709,7 @@ new MutationObserver(async () => {
   else if (p.data()?.peran === "wakil") keluar.before(tombol("Usulkan pengganti", () => atur(false)));
 }).observe(isi, { childList: true, subtree: true });
   </script>
+<!-- ===== SUARA ABSEN ===== -->
 <script>
 (() => {
   let suara, terakhir = 0;
@@ -675,6 +743,7 @@ new MutationObserver(async () => {
     }, 1300);
   }
 
+  if (!window.Html5Qrcode) return;
   const asli = Html5Qrcode.prototype.start;
   Html5Qrcode.prototype.start = function (kamera, opsi, berhasil, gagal) {
     return asli.call(this, kamera, opsi, (teks, hasil) => {
@@ -684,6 +753,7 @@ new MutationObserver(async () => {
   };
 })();
 </script>
+<!-- ===== KELOLA DATA ===== -->
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
@@ -785,69 +855,7 @@ new MutationObserver(async () => {
   if (pemilik && keluar.isConnected) keluar.before(tombol("Kelola data", kelola));
 }).observe(isi, { childList: true, subtree: true });
     </script>
-<style id="mv3">
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap");
-:root{color-scheme:light;--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='225 232 363 199'%3E%3Cdefs%3E%3ClinearGradient id='p' gradientUnits='userSpaceOnUse' x1='0' y1='234' x2='0' y2='429'%3E%3Cstop offset='0' stop-color='%23EEEEF2'/%3E%3Cstop offset='.3' stop-color='%23D8D8E2'/%3E%3Cstop offset='.58' stop-color='%2384869C'/%3E%3Cstop offset='.75' stop-color='%23A9ABC0'/%3E%3Cstop offset='1' stop-color='%23E4E4EC'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23p)' stroke='%23DDDDE6' stroke-width='3' d='M227 234H262Q276 235 288 243L406 326L524 243Q536 235 550 234H586V286H566Q555 287 545 294L406 385L268 294Q258 287 247 286H227ZM227 292L294 331V429H227ZM586 292V429H518V332ZM316 350L406 408L497 350V371L406 429L316 371Z'/%3E%3C/svg%3E")}
-body,input,select,textarea,button{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
-body{background:linear-gradient(180deg,#041552 0,#0A3BB5 220px,#EAF2FF 460px) no-repeat #EAF2FF;color:#0A1F5C;min-height:100vh}
-.wadah{padding-bottom:120px}
-h1,h2,h3{font-family:inherit;letter-spacing:0}
-.wadah footer,#sambut small{display:block;margin:0 0 16px;padding:14px 12px;text-align:center;font-size:.8rem;line-height:1.8;color:#fff;border-radius:18px;border:1px solid #7CD4FF;background:linear-gradient(135deg,#06226E,#0A63E8);box-shadow:0 8px 22px #0A63E855}
-.wadah footer b,#sambut small b{color:#7CE7FF;font-size:1rem}
-#gerbang footer{margin:16px 0 0}
-.atasbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-top:14px;color:#BFD3FF;font-size:.68rem}
-.atasbar>div:first-child{background:var(--m) left center/54px no-repeat;padding-left:64px}
-.atasbar img{width:130px;display:block;mix-blend-mode:screen;margin-bottom:4px}
-.atasbar button{width:44px;height:44px;margin:0 0 0 6px;padding:0;background:#FFFFFF1F;box-shadow:none;border:1px solid #FFFFFF33}
-.merek{display:none}
-.kepala{position:relative;min-height:140px;margin:0 0 16px;padding:28px 124px 28px 22px;border-radius:26px;border:1px solid #6FB4FF66;background:radial-gradient(circle at 90% 20%,#2F8BFF,transparent 55%),linear-gradient(135deg,#06226E,#0A4BD8);box-shadow:0 14px 30px #0A3BB555}
-.kepala::after{content:"";position:absolute;right:16px;top:50%;width:100px;height:56px;margin-top:-28px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 8px 14px #00C2FF88)}
-.kepala h2{font-size:1.25rem;line-height:1.3}
-.kartu{background:#FFFFFFCC;border:1px solid #fff;border-radius:22px;box-shadow:0 10px 26px #1550C81F;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-.info{color:#566A9E}
-input,select,textarea{background:#fff;border:1px solid #CBDCFF;border-radius:16px}
-button{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff;border:0;border-radius:18px;box-shadow:0 8px 18px #1464FF40;font-weight:700}
-button.teks{background:#FFFFFFD9;color:#0A3BB5;border:1px solid #fff;box-shadow:0 8px 20px #1550C824}
-button:active{transform:scale(.97)}
-#isi{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;align-content:start}
-#isi>*{grid-column:1/-1;min-width:0}
-#isi>.angka{display:grid;grid-template-columns:repeat(3,1fr)}
-#isi>button.ubin{grid-column:auto;display:flex;align-items:center;gap:10px;min-height:84px;text-align:left;font-size:.9rem;padding:12px;line-height:1.3}
-.ubin::before,nav button::before{content:"";flex:none;width:32px;height:32px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
-#isi>button.ubin.teks::before{background:#0B5CFF}
-#isi>button.keluar{grid-column:1/-1;justify-content:center;order:9;background:linear-gradient(135deg,#FFF0F3,#FFC7D1);color:#E0173E}
-#isi>button.keluar.teks::before{background:#E0173E}
-#isi:has(>.keluar)>.kartu{display:none}
-nav{left:10px;right:10px;bottom:10px;border-radius:26px;background:#FFFFFFE6;border:1px solid #fff;box-shadow:0 10px 30px #0A3BB540;backdrop-filter:blur(16px);padding:6px}
-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:8px 2px;background:none;color:#4A5E94;box-shadow:none;border:0;font-size:.72rem}
-nav button::before{width:24px;height:24px}
-nav button.aktif{background:linear-gradient(135deg,#1479FF,#0646D8);color:#fff}
-#sambut{position:fixed;inset:0;z-index:50;overflow:auto;display:flex;flex-direction:column;justify-content:center;text-align:center;padding:24px 26px;color:#fff;background:radial-gradient(circle at 80% 30%,#2F8BFF,transparent 50%),linear-gradient(160deg,#041552,#0A4BD8)}
-#sambut .tengah{margin:auto 0;padding:32px 20px;border-radius:30px;background:#FFFFFF17;border:1px solid #FFFFFF40;backdrop-filter:blur(16px)}
-#sambut small{margin:20px 0 0}
-#sambut img{width:100%;max-width:250px;mix-blend-mode:screen}
-#sambut h2{font-size:1.3rem;margin:16px 0 22px}
-#sambut button.teks{background:transparent;color:#fff;border:1px solid #fff}
-#sambut #keMasuk{background:#fff;color:#0A3BB5}
-#sambut .tengah::before,#gerbang .logo::before{content:"";display:block;width:150px;height:82px;margin:0 auto 14px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 8px 14px #00C2FF88)}
-#gerbang{color:#fff}
-#gerbang .logo{padding:24px 0 10px}
-#gerbang .logo>*{display:none}
-#gerbang .logo>img{display:block;width:100%;max-width:230px;margin:auto;mix-blend-mode:screen}
-#gerbang h2{text-align:center}
-#gerbang .sub{text-align:center;color:#D6E4FF;margin-bottom:14px}
-#form{background:#FFFFFFF2;color:#0A1F5C;border-radius:28px;padding:12px 20px 20px;margin-top:4px;box-shadow:0 20px 40px #04155255}
-#form label{display:block;margin-top:12px;font-size:.85rem;font-weight:700}
-#form #lihat,#form #lupa{width:auto;padding:8px 0;background:none;box-shadow:none;border:0}
-#gerbang .pesan{color:#C4002B;background:#fff;border-radius:12px;padding:8px}
-#gerbang .pesan:empty{display:none}
-#form #lupa{float:right}
-#form #kirim{clear:both}
-img.smart{display:block;mix-blend-mode:screen}
-#sambut img.smart{width:81%!important;max-width:202px!important;margin:-24px auto 0}
-#gerbang .logo>img.smart{width:81%!important;max-width:186px!important;margin:-22px auto 0}
-.atasbar img.smart{width:105px!important;margin:-12px 0 6px 14px}
-</style>
+<!-- ===== TAMPILAN ===== -->
 <script>
 (() => {
   const $ = id => document.getElementById(id), q = s => document.querySelector(s);
@@ -918,6 +926,7 @@ img.smart{display:block;mix-blend-mode:screen}
   new MutationObserver(hias).observe($("isi"), { childList: true, subtree: true });
 })();
 </script>
+<!-- ===== LUPA SANDI ===== -->
 <script>
 document.getElementById("lupa").onclick = () => {
   const a = new (window.AudioContext || window.webkitAudioContext)();
@@ -935,6 +944,7 @@ document.getElementById("lupa").onclick = () => {
   document.body.append(d);
 };
 </script>
+<!-- ===== LOGO SMART ===== -->
 <script>
 (() => {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 1808 203' width='1808' height='203'><defs><linearGradient id='p' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='0' y2='195'><stop offset='0' stop-color='#EEEEF2'/><stop offset='.3' stop-color='#D8D8E2'/><stop offset='.58' stop-color='#84869C'/><stop offset='.75' stop-color='#A9ABC0'/><stop offset='1' stop-color='#E4E4EC'/></linearGradient></defs><g fill='url(#p)' stroke='#DDDDE6' stroke-width='3'>
