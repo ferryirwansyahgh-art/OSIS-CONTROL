@@ -96,7 +96,25 @@ img.smart{display:block;mix-blend-mode:screen}
 #sambut img.smart{width:81%!important;max-width:202px!important;margin:-24px auto 0}
 #gerbang .logo>img.smart{width:81%!important;max-width:186px!important;margin:-22px auto 0}
 .atasbar img.smart{width:105px!important;margin:-12px 0 6px 14px}
-</style><meta name="color-scheme" content="only light"><style>:root{color-scheme:only light;--m:url("https://ferryirwansyahgh-art.github.io/OSIS-CONTROL/logo-m.png")}</style>
+</style><meta name="color-scheme" content="only light"><style>:root{color-scheme:only light;--m:url("https://ferryirwansyahgh-art.github.io/OSIS-CONTROL/logo-m.png")}</style><style>
+#isi,.wadah{animation:none}
+.kepala{overflow:hidden}
+.kepala::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff22 50%,transparent 60%);pointer-events:none}
+h3{letter-spacing:.02em;position:relative;padding-bottom:8px;margin-bottom:10px}
+h3::after{content:"";position:absolute;left:0;bottom:0;width:34px;height:3px;border-radius:3px;background:linear-gradient(90deg,#F2B731,#FFE4A0)}
+#isi>.kartu,#isi>button,#isi>.angka{animation:munculIsi .45s cubic-bezier(.2,.9,.3,1) both}
+#isi>*:nth-child(1){animation-delay:.02s}#isi>*:nth-child(2){animation-delay:.07s}#isi>*:nth-child(3){animation-delay:.12s}
+#isi>*:nth-child(4){animation-delay:.17s}#isi>*:nth-child(5){animation-delay:.22s}#isi>*:nth-child(6){animation-delay:.27s}
+@keyframes munculIsi{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kartu{border-radius:24px;transition:transform .2s ease,box-shadow .2s ease}
+#isi>button.ubin{border-radius:22px;transition:transform .15s ease,box-shadow .15s ease}
+#isi>button.ubin:active{transform:scale(.96)}
+.angka .kartu{border-radius:20px}
+.lencana{letter-spacing:.03em}
+nav{transition:box-shadow .2s ease}
+.kepala h2{letter-spacing:.01em}
+footer,#sambut small{letter-spacing:.01em;line-height:2}
+                    </style>
 </head>
 <body>
 <div class="wadah">
