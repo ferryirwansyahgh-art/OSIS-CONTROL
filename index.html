@@ -155,7 +155,7 @@ $("form").onsubmit=async e=>{
   e.preventDefault();
   const nama=$("nama").value.trim(), sandi=$("sandi").value;
   const email=nama.toLowerCase().replace(/[^a-z0-9]/g,"")+"@osis.app";
-  $("kirim").disabled=true;$("pesan").textContent="Memproses…";
+  $("kirim").disabled=true;popupProses();
   try{
     if(daftar){
       const {user}=await createUserWithEmailAndPassword(auth,email,sandi);
@@ -166,7 +166,7 @@ $("form").onsubmit=async e=>{
   }catch(err){
     $("pesan").textContent={"auth/email-already-in-use":"Nama ini sudah terdaftar.","auth/invalid-credential":"Nama atau kata sandi salah.","auth/too-many-requests":"Terlalu banyak percobaan. Coba lagi nanti.","permission-denied":"Kode dari pengurus salah."}[err.code]||"Gagal: "+err.code;
   }
-  $("kirim").disabled=false;
+    tutupProses();
 };
 
 async function muat(){
@@ -362,7 +362,17 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>buka(b.dataset.
 await auth.authStateReady();
 await signOut(auth);
 </script>
-
+<script>
+function popupProses(){
+  const d=document.createElement("div");
+  d.id="prosesMobva";
+  d.style.cssText="position:fixed;inset:0;z-index:99;display:flex;align-items:center;padding:28px;background:#041552CC";
+  d.innerHTML='<div class="kartu" style="width:100%;text-align:center;background:#fff;color:#0A1F5C"><h2>Mobva memproses…</h2><p>Mohon tunggu sebentar</p></div>';
+  document.body.append(d);
+}
+function tutupProses(){document.getElementById("prosesMobva")?.remove()}
+</script>
+<!-- © MOBVA — dibuat dan dimiliki oleh Ferry Irwansyah. Dilarang menyalin, mengubah, atau mendistribusikan ulang kode ini tanpa izin tertulis. -->
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <!-- ===== QR ABSEN ===== -->
