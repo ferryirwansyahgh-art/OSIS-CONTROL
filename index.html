@@ -1378,3 +1378,47 @@ new MutationObserver(() => {
   angka.after(tombol("Lihat profil anggota dan rekap", profilAnggota, ""));
 }).observe($("isi"), { childList: true });
 </script>
+
+<style>
+.rekapku h3{margin-bottom:10px}.rekapku .angka{margin:0 0 8px;text-align:center}
+.rekapku .angka p{background:#E3EDFF;border-radius:14px;padding:10px 4px;font-size:.85rem}
+.rekapku .angka b{display:block;font-size:1.8rem}
+.rekapku summary{font-weight:700;color:#0A45B8;padding:8px 0}
+</style>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+
+async function rekapSaya(kotak) {
+  const db = getFirestore(getApp()), uid = getAuth(getApp()).currentUser.uid;
+  const [a, b] = await Promise.all([getDocs(collection(db, "agenda")), getDocs(query(collection(db, "absensi"), where("uid", "==", uid)))]);
+  const absen = b.docs.map(d => d.data());
+  const kini = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const jumlah = { Hadir: 0, Izin: 0, Alfa: 0 };
+  const baris = a.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => y.tanggal.localeCompare(x.tanggal)).map(g => {
+    const s = absen.find(x => x.agendaId === g.id)?.status;
+    const hasil = s === "hadir" || s === "terlambat" ? "Hadir" : s === "izin" ? "Izin" : g.tanggal < kini ? "Alfa" : s === "menunggu" ? "Menunggu persetujuan" : "Belum absen";
+    if (hasil in jumlah) jumlah[hasil]++;
+    return el("p", g.tanggal + " • " + g.nama + ": " + hasil, "info");
+  });
+  const angka = el("div", "", "angka");
+  Object.entries(jumlah).forEach(([nama, n]) => { const p = el("p", nama); p.prepend(el("b", n)); angka.append(p); });
+  const rinci = el("details");
+  rinci.append(el("summary", "Lihat rincian per kegiatan"), ...baris);
+  kotak.replaceChildren(el("h3", "Kehadiran saya"), angka, rinci);
+}
+
+// Tampil di Beranda anggota biasa. Pengurus sudah punya daftar semua anggota.
+new MutationObserver(() => {
+  const beranda = [...isi.children].some(e => e.textContent === "Absen atau izin");
+  if (!beranda || isi.querySelector(":scope > .angka, :scope > .rekapku")) return;
+  const kotak = el("div", "", "kartu rekapku");
+  kotak.append(el("p", "Memuat kehadiran…", "info"));
+  isi.prepend(kotak);
+  rekapSaya(kotak).catch(e => kotak.replaceChildren(el("p", "Gagal memuat: " + (e.code || e.message), "info")));
+}).observe(isi, { childList: true });
+</script>
