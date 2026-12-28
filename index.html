@@ -1275,3 +1275,106 @@ new MutationObserver(() => {
   };
 })();
 </script>
+<style>
+.profil{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;border:2px solid #23C77A}
+.profil.non{border-color:#FF7A30}.profil.langgar{border-color:#E5192D}
+.profil img,.profil .kosong{width:64px;height:64px;border-radius:18px;object-fit:cover;background:#E3EDFF;display:grid;place-items:center;font-size:30px}
+.profil .cap{font-size:.7rem;font-weight:800;padding:6px 8px;border-radius:10px;background:#DDF5E4;color:#14622F}
+.profil.non .cap,.profil.langgar .cap{background:#FFE1DE;color:#A1231B}
+</style>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+const tombol = (teks, aksi, kelas = "teks") => { const b = el("button", teks, kelas); b.type = "button"; b.onclick = aksi; return b; };
+
+// Isian kelas dan sekbid di halaman masuk
+const isianKelas = el("input"), isianSekbid = el("input");
+isianKelas.placeholder = "Kelas, misal XI TKJ 2"; isianKelas.required = true;
+isianSekbid.placeholder = "Sekbid (boleh kosong)";
+try { isianKelas.value = localStorage.getItem("kelas") || ""; isianSekbid.value = localStorage.getItem("sekbid") || ""; } catch (e) {}
+$("nama").after(isianKelas, isianSekbid);
+
+onAuthStateChanged(getAuth(getApp()), async user => {
+  const kelas = isianKelas.value.trim(), sekbid = isianSekbid.value.trim();
+  if (!user || !kelas) return;
+  try { localStorage.setItem("kelas", kelas); localStorage.setItem("sekbid", sekbid); } catch (e) {}
+  try { await setDoc(doc(getFirestore(getApp()), "kelas", user.uid), sekbid ? { kelas, sekbid } : { kelas }, { merge: true }); }
+  catch (e) { console.warn("Kelas belum tersimpan", e); }
+});
+
+// Halaman profil anggota (hanya pengurus)
+async function profilAnggota() {
+  const isi = $("isi"), tanda = el("p", "Memuat data…", "info");
+  isi.replaceChildren(tanda); scrollTo(0, 0);
+  const db = getFirestore(getApp()), gagal = [];
+  const ambil = async n => (await getDocs(collection(db, n))).docs.map(d => ({ id: d.id, ...d.data() }));
+  const coba = n => ambil(n).catch(() => { gagal.push(n); return []; });
+  let orang, agenda, absen;
+  try { [orang, agenda, absen] = await Promise.all([ambil("anggota"), ambil("agenda"), ambil("absensi")]); }
+  catch (e) { tanda.textContent = "Gagal memuat: " + (e.code || e.message); return; }
+  const [foto, kelas, tagihan, bayar] = await Promise.all(["foto", "kelas", "kas_tagihan", "kas_bayar"].map(coba));
+  if (!tanda.isConnected) return;
+
+  const kini = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const kasTerbaca = !gagal.includes("kas_tagihan") && !gagal.includes("kas_bayar");
+  const data = orang.filter(o => o.status === "disetujui" || o.status === "dibekukan").map(o => {
+    let hadir = 0, izin = 0, alfa = 0;
+    agenda.forEach(g => {
+      const s = absen.find(a => a.uid === o.id && a.agendaId === g.id)?.status;
+      if (s === "hadir" || s === "terlambat") hadir++; else if (s === "izin") izin++; else if (g.tanggal < kini) alfa++;
+    });
+    const tunggakan = tagihan.reduce((n, g) => n + (bayar.some(b => b.tagihanId === g.id && b.uid === o.id) ? 0 : g.nominal), 0);
+    const k = kelas.find(x => x.id === o.id) || {};
+    return { ...o, hadir, izin, alfa, tunggakan, kelas: k.kelas || "belum diisi", sekbid: k.sekbid || "-", foto: foto.find(f => f.id === o.id)?.data,
+      non: o.status === "dibekukan" || alfa >= 3 };
+  }).sort((a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama));
+
+  const rp = n => "Rp" + n.toLocaleString("id-ID");
+  const saring = el("select"), pilihKelas = el("select"), daftar = el("div");
+  ["Semua anggota", "Aktif", "Nonaktif", "Status pelanggaran (alfa 5x ke atas)", "Belum lunas kas"].forEach(t => saring.append(el("option", t)));
+  ["Semua kelas", ...new Set(data.map(d => d.kelas))].forEach(t => pilihKelas.append(el("option", t)));
+  let tampil = data;
+  const gambar = () => {
+    const i = saring.selectedIndex;
+    tampil = data.filter(d => [true, !d.non, d.non, d.alfa >= 5, d.tunggakan > 0][i] && (!pilihKelas.selectedIndex || d.kelas === pilihKelas.value));
+    const jumlah = k => tampil.reduce((n, d) => n + d[k], 0);
+    const ringkas = el("p", tampil.length + " orang • Hadir " + jumlah("hadir") + " • Izin " + jumlah("izin") + " • Alfa " + jumlah("alfa") + (kasTerbaca ? " • Tunggakan kas " + rp(jumlah("tunggakan")) : ""), "info");
+    daftar.replaceChildren(ringkas, ...tampil.map(d => {
+      const k = el("div", "", "kartu profil" + (d.alfa >= 5 ? " langgar" : d.non ? " non" : ""));
+      const f = d.foto ? el("img") : el("span", "👤", "kosong");
+      if (d.foto) { f.src = d.foto; f.alt = d.nama; }
+      const t = el("div");
+      t.append(el("h3", d.nama), el("p", "Kelas: " + d.kelas + " • Sekbid: " + d.sekbid, "info"),
+        el("p", "Hadir " + d.hadir + " • Izin " + d.izin + " • Alfa " + d.alfa, "info"));
+      if (kasTerbaca) t.append(el("p", d.tunggakan ? "Kas kurang " + rp(d.tunggakan) : "Kas lunas", "info"));
+      k.append(f, t, el("span", d.non ? "NONAKTIF" : "AKTIF", "cap"));
+      return k;
+    }));
+  };
+  saring.onchange = pilihKelas.onchange = gambar;
+  const unduh = tombol("Unduh rekap kehadiran dan kas", () => {
+    const q = v => '"' + String(v).replace(/^[=+\-@](?=.)/, "'$&").replace(/"/g, '""') + '"';
+    const baris = [["Nama", "Kelas", "Sekbid", "Hadir", "Izin", "Alfa", "Tunggakan Kas", "Status"],
+      ...tampil.map(d => [d.nama, d.kelas, d.sekbid, d.hadir, d.izin, d.alfa, kasTerbaca ? d.tunggakan : "-", d.non ? "Nonaktif" : "Aktif"])];
+    const a = el("a");
+    a.href = URL.createObjectURL(new Blob(["\ufeff" + baris.map(r => r.map(q).join(";")).join("\n")], { type: "text/csv" }));
+    a.download = "rekap-anggota-mobva.csv"; a.click();
+  }, "");
+  isi.replaceChildren(el("h3", "Profil anggota"), saring, pilihKelas, unduh, daftar);
+  if (gagal.length) isi.append(el("p", "Belum bisa dibaca (cek Rules): " + gagal.join(", "), "info"));
+  gambar();
+}
+
+// Kotak angka hanya muncul untuk pengurus, jadi tombol ini ikut hanya untuk pengurus
+new MutationObserver(() => {
+  const angka = $("isi").querySelector(":scope > .angka");
+  if (!angka || angka.dataset.profil) return;
+  angka.dataset.profil = "1";
+  angka.firstElementChild.onclick = profilAnggota;
+  angka.after(tombol("Lihat profil anggota dan rekap", profilAnggota, ""));
+}).observe($("isi"), { childList: true });
+</script>
