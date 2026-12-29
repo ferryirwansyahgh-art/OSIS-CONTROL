@@ -97,6 +97,8 @@ img.smart{display:block;mix-blend-mode:screen}
 #gerbang .logo>img.smart{width:81%!important;max-width:186px!important;margin:-22px auto 0}
 .atasbar img.smart{width:105px!important;margin:-12px 0 6px 14px}
 </style><meta name="color-scheme" content="only light"><style>:root{color-scheme:only light;--m:url("https://ferryirwansyahgh-art.github.io/OSIS-CONTROL/logo-m.png")}</style>
+<style>.sudahmasuk #intro{display:none!important}.sudahmasuk #gerbang{visibility:hidden}</style>
+<script>try{if(localStorage.getItem("mobvaMasuk"))document.documentElement.classList.add("sudahmasuk")}catch(e){}</script>
 </head>
 <body>
 <div class="wadah">
@@ -180,11 +182,12 @@ async function muat(){
   if(!petugas)onSnapshot(doc(db,"anggota",uid),s=>{if(s.data()?.status!=="disetujui")location.reload()});
   $("gerbang").hidden=true;$("app").hidden=false;
   $("halo").textContent="Halo, "+saya.nama+"!";$("peran").textContent=saya.jabatan;
-  buka("beranda");diam();
+  try{localStorage.setItem("mobvaMasuk","1")}catch(e){}
+  buka("beranda");
 }
 
 let pewaktu;
-function diam(){clearTimeout(pewaktu);pewaktu=setTimeout(()=>auth.currentUser&&location.reload(),300000)}
+function diam(){}
 ["pointerdown","keydown","scroll"].forEach(n=>addEventListener(n,diam));
 
 function bersih(h){
@@ -193,13 +196,14 @@ function bersih(h){
   $("isi").replaceChildren();
 }
 function buka(h){
+  if(h!=="beranda"&&history.state!=="dalam")history.pushState("dalam","");
   bersih(h);
   if(h==="beranda")beranda().catch(gagal);
   else if(h==="absensi")absensi().catch(gagal);
   else if(h==="profil"){
     $("isi").append(kartu(saya.nama,saya.jabatan),tombol("Rekap kehadiran",rekap,""));
     if(petugas)$("isi").append(tombol("Persetujuan anggota",()=>buka("anggota")),tombol("Riwayat aktivitas",riwayat));
-    $("isi").append(tombol("Keluar",async()=>{await signOut(auth);location.reload()}));
+    $("isi").append(tombol("Keluar",async()=>{try{localStorage.removeItem("mobvaMasuk")}catch(e){}await signOut(auth);location.reload()}));
   }else daftarData(h);
 }
 
@@ -360,7 +364,13 @@ async function rekap(){
 
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>buka(b.dataset.h));
 await auth.authStateReady();
-await signOut(auth);
+// Tetap masuk setelah refresh
+const lepas=()=>document.documentElement.classList.remove("sudahmasuk");
+if(auth.currentUser){try{await muat()}catch(e){$("pesan").textContent="Gagal memuat. Coba lagi."}}
+if($("app").hidden){try{localStorage.removeItem("mobvaMasuk")}catch(e){}}
+if(!$("app").hidden)document.querySelectorAll("#intro").forEach(e=>e.remove());
+lepas();
+addEventListener("popstate",()=>{if(!$("app").hidden)buka("beranda")});
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -1316,6 +1326,7 @@ async function profilAnggota() {
   try { [orang, agenda, absen] = await Promise.all([ambil("anggota"), ambil("agenda"), ambil("absensi")]); }
   catch (e) { tanda.textContent = "Gagal memuat: " + (e.code || e.message); return; }
   const [foto, kelas, tagihan, bayar] = await Promise.all(["foto", "kelas", "kas_tagihan", "kas_bayar"].map(coba));
+  const cicil = await coba("kas_cicilan");
   if (!tanda.isConnected) return;
 
   const kini = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -1326,7 +1337,7 @@ async function profilAnggota() {
       const s = absen.find(a => a.uid === o.id && a.agendaId === g.id)?.status;
       if (s === "hadir" || s === "terlambat") hadir++; else if (s === "izin") izin++; else if (g.tanggal < kini) alfa++;
     });
-    const tunggakan = tagihan.reduce((n, g) => n + (bayar.some(b => b.tagihanId === g.id && b.uid === o.id) ? 0 : g.nominal), 0);
+    const tunggakan = tagihan.reduce((n, g) => n + (bayar.some(b => b.tagihanId === g.id && b.uid === o.id) ? 0 : Math.max(0, g.nominal - (cicil.find(c => c.tagihanId === g.id && c.uid === o.id)?.dibayar || 0))), 0);
     const k = kelas.find(x => x.id === o.id) || {};
     return { ...o, hadir, izin, alfa, tunggakan, kelas: k.kelas || "belum diisi", sekbid: k.sekbid || "-", foto: foto.find(f => f.id === o.id)?.data,
       non: o.status === "dibekukan" || alfa >= 3 };
@@ -1569,8 +1580,9 @@ async function ingatkan(uid) {
   } catch (e) { console.warn("Cek absen gagal", e); }
   try {
     const [tagihan, bayar] = await Promise.all([ambil(collection(db, "kas_tagihan")), milik("kas_bayar")]);
+    const cicil = await milik("kas_cicilan").catch(() => []);
     const kurang = tagihan.filter(g => !bayar.some(b => b.tagihanId === g.id));
-    if (kurang.length) pesan.push("Kas belum dibayar: " + kurang.length + " tagihan, total Rp" + kurang.reduce((n, g) => n + g.nominal, 0).toLocaleString("id-ID"));
+    if (kurang.length) pesan.push("Kas belum dibayar: " + kurang.length + " tagihan, total Rp" + kurang.reduce((n, g) => n + Math.max(0, g.nominal - (cicil.find(c => c.tagihanId === g.id)?.dibayar || 0)), 0).toLocaleString("id-ID"));
   } catch (e) { console.warn("Cek kas gagal", e); }
   if (!pesan.length || getAuth(getApp()).currentUser?.uid !== uid) return;
   const kotak = el("div"); kotak.id = "ingatkan"; kotak.setAttribute("role", "alert");
@@ -1587,15 +1599,14 @@ new MutationObserver(() => {
 }).observe(isi, { childList: true });
 onAuthStateChanged(getAuth(getApp()), user => { if (!user) { sudah = false; document.getElementById("ingatkan")?.remove(); } });
 </script>
+
 <script>
 const muatM = document.getElementById("muatKaca");
 if (muatM) { muatM.classList.toggle = () => false; muatM.remove(); }
 </script>
 
 <style>#isi>.kabar{display:none!important}</style>
-<script>
-{ const m = document.getElementById("muatKaca"); if (m) { m.classList.toggle = () => false; m.remove(); } }
-</script>
+
 <script type="module">
 import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import { getFirestore, getDocs, collection, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
