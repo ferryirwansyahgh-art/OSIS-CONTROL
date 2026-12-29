@@ -1668,3 +1668,36 @@ new MutationObserver(() => {
 <script>
 if (localStorage.getItem("mobvaMasuk")) document.getElementById("sambut")?.remove();
 </script>
+
+<style>
+#sapa{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;color:#fff;background:rgba(6,28,92,.55);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);opacity:0;transition:opacity 1.6s ease}
+#sapa.ada{opacity:1}
+#sapa .m{width:180px;height:100px;background:var(--m) center/contain no-repeat;filter:drop-shadow(0 0 24px #2FB8FF)}
+#sapa img{width:250px!important;max-width:75vw!important;margin:0!important;mix-blend-mode:screen}
+#sapa img.smart{width:200px!important;mix-blend-mode:normal}
+#sapa p{margin-top:20px;line-height:1.9}
+#sapa p b{display:block;font-size:1.5rem;color:#7CE7FF}
+</style>
+<script>
+(() => {
+  // Hanya untuk yang sudah login. Yang belum login tetap mendapat intro biasa.
+  if (!localStorage.getItem("mobvaMasuk")) return;
+  const layar = document.createElement("div");
+  layar.id = "sapa";
+  const m = document.createElement("span");
+  m.className = "m";
+  layar.append(m);
+  [".logomobva", ".smart"].forEach(s => {
+    const g = document.querySelector(s);
+    if (g) layar.append(g.cloneNode());
+  });
+  const p = document.createElement("p");
+  p.innerHTML = "Didirikan oleh<b>Ferry Irwansyah</b>Pemilik Mobva Utama";
+  layar.append(p);
+  document.body.append(layar);
+  setTimeout(() => layar.classList.add("ada"), 50);
+  const tutup = () => { layar.classList.remove("ada"); setTimeout(() => layar.remove(), 1700); };
+  setTimeout(tutup, 4500);
+  layar.onclick = tutup;
+})();
+</script>
