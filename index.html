@@ -1543,3 +1543,47 @@ new MutationObserver(() => {
   pengumuman(kotak, !!isi.querySelector(":scope > .angka")).catch(e => kotak.replaceChildren(el("p", "Pengumuman belum bisa dibaca: " + (e.code || e.message), "info")));
 }).observe(isi, { childList: true });
 </script>
+<style>
+#ingatkan{position:fixed;left:14px;right:14px;top:calc(14px + env(safe-area-inset-top,0px));z-index:2147482000;background:#fff;color:#10204A;border:2px solid #FF7A30;border-radius:20px;padding:16px;box-shadow:0 14px 34px rgba(0,0,0,.3)}
+</style>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+const el = (tag, teks = "") => { const e = document.createElement(tag); e.textContent = teks; return e; };
+let sudah = false;
+
+// Muncul sekali setiap masuk: agenda hari ini yang belum diabsen dan kas yang belum dibayar
+async function ingatkan(uid) {
+  const db = getFirestore(getApp());
+  const ambil = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
+  const milik = n => ambil(query(collection(db, n), where("uid", "==", uid)));
+  const pesan = [];
+  const kini = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  try {
+    const [agenda, absen] = await Promise.all([ambil(collection(db, "agenda")), milik("absensi")]);
+    const belum = agenda.filter(g => g.tanggal === kini && !absen.some(a => a.agendaId === g.id));
+    if (belum.length) pesan.push("Belum absen: " + belum.map(g => g.nama).join(", "));
+  } catch (e) { console.warn("Cek absen gagal", e); }
+  try {
+    const [tagihan, bayar] = await Promise.all([ambil(collection(db, "kas_tagihan")), milik("kas_bayar")]);
+    const kurang = tagihan.filter(g => !bayar.some(b => b.tagihanId === g.id));
+    if (kurang.length) pesan.push("Kas belum dibayar: " + kurang.length + " tagihan, total Rp" + kurang.reduce((n, g) => n + g.nominal, 0).toLocaleString("id-ID"));
+  } catch (e) { console.warn("Cek kas gagal", e); }
+  if (!pesan.length || getAuth(getApp()).currentUser?.uid !== uid) return;
+  const kotak = el("div"); kotak.id = "ingatkan"; kotak.setAttribute("role", "alert");
+  const tutup = el("button", "Mengerti"); tutup.type = "button"; tutup.onclick = () => kotak.remove();
+  kotak.append(el("h3", "🔔 Pengingat"), ...pesan.map(t => el("p", t)), tutup);
+  document.body.append(kotak);
+}
+
+new MutationObserver(() => {
+  const user = getAuth(getApp()).currentUser;
+  if (sudah || !user || ![...isi.children].some(e => e.textContent === "Absen atau izin")) return;
+  sudah = true;
+  ingatkan(user.uid);
+}).observe(isi, { childList: true });
+onAuthStateChanged(getAuth(getApp()), user => { if (!user) { sudah = false; document.getElementById("ingatkan")?.remove(); } });
+</script>
