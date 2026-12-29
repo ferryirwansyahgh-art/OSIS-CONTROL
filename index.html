@@ -1587,3 +1587,7 @@ new MutationObserver(() => {
 }).observe(isi, { childList: true });
 onAuthStateChanged(getAuth(getApp()), user => { if (!user) { sudah = false; document.getElementById("ingatkan")?.remove(); } });
 </script>
+<script>
+const muatM = document.getElementById("muatKaca");
+if (muatM) { muatM.classList.toggle = () => false; muatM.remove(); }
+</script>
