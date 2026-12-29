@@ -1274,8 +1274,7 @@ new MutationObserver(() => {
     setTimeout(() => { layar.onclick = selesai; }, 600);
   };
 })();
-</script>
-<style>
+</script><style>
 .profil{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;border:2px solid #23C77A}
 .profil.non{border-color:#FF7A30}.profil.langgar{border-color:#E5192D}
 .profil img,.profil .kosong{width:64px;height:64px;border-radius:18px;object-fit:cover;background:#E3EDFF;display:grid;place-items:center;font-size:30px}
@@ -1334,13 +1333,14 @@ async function profilAnggota() {
   }).sort((a, b) => a.kelas.localeCompare(b.kelas) || a.nama.localeCompare(b.nama));
 
   const rp = n => "Rp" + n.toLocaleString("id-ID");
+  const cari = el("input"); cari.placeholder = "Cari nama…";
   const saring = el("select"), pilihKelas = el("select"), daftar = el("div");
   ["Semua anggota", "Aktif", "Nonaktif", "Status pelanggaran (alfa 5x ke atas)", "Belum lunas kas"].forEach(t => saring.append(el("option", t)));
   ["Semua kelas", ...new Set(data.map(d => d.kelas))].forEach(t => pilihKelas.append(el("option", t)));
   let tampil = data;
   const gambar = () => {
     const i = saring.selectedIndex;
-    tampil = data.filter(d => [true, !d.non, d.non, d.alfa >= 5, d.tunggakan > 0][i] && (!pilihKelas.selectedIndex || d.kelas === pilihKelas.value));
+    tampil = data.filter(d => [true, !d.non, d.non, d.alfa >= 5, d.tunggakan > 0][i] && d.nama.toLowerCase().includes(cari.value.trim().toLowerCase()) && (!pilihKelas.selectedIndex || d.kelas === pilihKelas.value));
     const jumlah = k => tampil.reduce((n, d) => n + d[k], 0);
     const ringkas = el("p", tampil.length + " orang • Hadir " + jumlah("hadir") + " • Izin " + jumlah("izin") + " • Alfa " + jumlah("alfa") + (kasTerbaca ? " • Tunggakan kas " + rp(jumlah("tunggakan")) : ""), "info");
     daftar.replaceChildren(ringkas, ...tampil.map(d => {
@@ -1355,7 +1355,7 @@ async function profilAnggota() {
       return k;
     }));
   };
-  saring.onchange = pilihKelas.onchange = gambar;
+  saring.onchange = pilihKelas.onchange = cari.oninput = gambar;
   const unduh = tombol("Unduh rekap kehadiran dan kas", () => {
     const q = v => '"' + String(v).replace(/^[=+\-@](?=.)/, "'$&").replace(/"/g, '""') + '"';
     const baris = [["Nama", "Kelas", "Sekbid", "Hadir", "Izin", "Alfa", "Tunggakan Kas", "Status"],
@@ -1364,7 +1364,7 @@ async function profilAnggota() {
     a.href = URL.createObjectURL(new Blob(["\ufeff" + baris.map(r => r.map(q).join(";")).join("\n")], { type: "text/csv" }));
     a.download = "rekap-anggota-mobva.csv"; a.click();
   }, "");
-  isi.replaceChildren(el("h3", "Profil anggota"), saring, pilihKelas, unduh, daftar);
+  isi.replaceChildren(el("h3", "Profil anggota"), cari, saring, pilihKelas, unduh, daftar);
   if (gagal.length) isi.append(el("p", "Belum bisa dibaca (cek Rules): " + gagal.join(", "), "info"));
   gambar();
 }
@@ -1409,7 +1409,15 @@ async function rekapSaya(kotak) {
   Object.entries(jumlah).forEach(([nama, n]) => { const p = el("p", nama); p.prepend(el("b", n)); angka.append(p); });
   const rinci = el("details");
   rinci.append(el("summary", "Lihat rincian per kegiatan"), ...baris);
-  kotak.replaceChildren(el("h3", "Kehadiran saya"), angka, rinci);
+  const total = jumlah.Hadir + jumlah.Izin + jumlah.Alfa, persen = total ? Math.round(jumlah.Hadir * 100 / total) : 0;
+  const garis = el("progress"); garis.max = 100; garis.value = persen; garis.style.width = "100%";
+  kotak.replaceChildren(el("h3", "Kehadiran saya"), angka, el("p", total ? persen + "% hadir" : "Belum ada kegiatan yang dihitung", "info"), garis, rinci);
+  const belum = a.docs.map(d => ({ id: d.id, ...d.data() })).filter(g => g.tanggal === kini && !absen.some(x => x.agendaId === g.id));
+  if (belum.length) {
+    const tombol = el("button", "Absen sekarang"); tombol.type = "button";
+    tombol.onclick = () => [...isi.children].find(e => e.textContent === "Absen atau izin")?.click();
+    kotak.prepend(el("h3", "Kegiatan hari ini, kamu belum absen"), el("p", belum.map(g => g.nama).join(", "), "info"), tombol);
+  }
 }
 
 // Tampil di Beranda anggota biasa. Pengurus sudah punya daftar semua anggota.
@@ -1421,6 +1429,40 @@ new MutationObserver(() => {
   isi.prepend(kotak);
   rekapSaya(kotak).catch(e => kotak.replaceChildren(el("p", "Gagal memuat: " + (e.code || e.message), "info")));
 }).observe(isi, { childList: true });
+</script>
+
+<style>
+#muatKaca{position:fixed;inset:0;z-index:2147483000;display:none;place-items:center;background:rgba(5,25,80,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#muatKaca.tampil{display:grid}
+#muatKaca>div{padding:28px 34px;border-radius:26px;text-align:center;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.5);box-shadow:0 20px 50px rgba(0,0,0,.3)}
+#muatKaca i{display:block;width:52px;height:52px;margin:0 auto 14px;border-radius:50%;border:5px solid rgba(255,255,255,.3);border-top-color:#7FE7FF;animation:putar .9s linear infinite}
+#muatKaca b{display:block;font-size:1.4rem;letter-spacing:1px}
+@keyframes putar{to{transform:rotate(360deg)}}
+</style>
+<div id="muatKaca" role="status"><div><i></i><b>Mobva Smart</b><span>Memuat…</span></div></div>
+<script>
+(() => {
+  const kaca = document.getElementById("muatKaca");
+  let batas, macet = false;
+  function cek() {
+    const sibuk = [...document.querySelectorAll("#pesan, p.info")].some(e => /^(Memuat|Memproses)/.test(e.textContent.trim()) && e.getClientRects().length);
+    if (!sibuk) macet = false;
+    const tampil = sibuk && !macet;
+    if (tampil === kaca.classList.contains("tampil")) return;
+    kaca.classList.toggle("tampil", tampil);
+    clearTimeout(batas);
+    // Kalau lebih dari 15 detik, layar kaca ditutup agar aplikasi tidak terkunci
+    if (tampil) batas = setTimeout(() => { macet = true; kaca.classList.remove("tampil"); }, 15000);
+  }
+  function hakCipta() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) if (n.nodeValue.includes("© 2026 MOBVA")) n.nodeValue = n.nodeValue.replace("© 2026", "© 2027");
+  }
+  const kaki = document.querySelector("footer");
+  if (kaki) kaki.append(document.createElement("br"), "© 2027 — Hak cipta dilindungi");
+  new MutationObserver(() => { cek(); hakCipta(); }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true });
+  cek(); hakCipta();
+})();
 </script>
 
 <style>
@@ -1467,4 +1509,37 @@ new MutationObserver(() => {
     tadi = kini;
   }).observe(kaca, { attributes: true });
 })();
+</script>
+
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+
+// Pengumuman: semua membaca, hanya pengurus yang bisa mengubah
+async function pengumuman(kotak, pengurus) {
+  const ref = doc(getFirestore(getApp()), "pengumuman", "utama");
+  const teks = (await getDoc(ref)).data()?.teks || "";
+  const isinya = el("p", teks || "Belum ada pengumuman", "info");
+  isinya.style.whiteSpace = "pre-wrap";
+  kotak.replaceChildren(el("h3", "Pengumuman"), isinya);
+  if (!pengurus) return;
+  const tulis = el("textarea"); tulis.value = teks; tulis.maxLength = 500; tulis.style.width = "100%";
+  const simpan = el("button", "Simpan pengumuman"); simpan.type = "button";
+  simpan.onclick = async () => {
+    try { await setDoc(ref, { teks: tulis.value.trim() }); await pengumuman(kotak, true); }
+    catch (e) { alert("Gagal menyimpan: " + (e.code || e.message)); }
+  };
+  kotak.append(tulis, simpan);
+}
+
+new MutationObserver(() => {
+  const beranda = [...isi.children].some(e => e.textContent === "Absen atau izin") || isi.querySelector(":scope > .angka");
+  if (!beranda || isi.querySelector(":scope > .kabar")) return;
+  const kotak = el("div", "", "kartu kabar");
+  isi.prepend(kotak);
+  pengumuman(kotak, !!isi.querySelector(":scope > .angka")).catch(e => kotak.replaceChildren(el("p", "Pengumuman belum bisa dibaca: " + (e.code || e.message), "info")));
+}).observe(isi, { childList: true });
 </script>
