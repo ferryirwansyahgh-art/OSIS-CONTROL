@@ -1591,3 +1591,66 @@ onAuthStateChanged(getAuth(getApp()), user => { if (!user) { sudah = false; docu
 const muatM = document.getElementById("muatKaca");
 if (muatM) { muatM.classList.toggle = () => false; muatM.remove(); }
 </script>
+
+<style>#isi>.kabar{display:none!important}</style>
+<script>
+{ const m = document.getElementById("muatKaca"); if (m) { m.classList.toggle = () => false; m.remove(); } }
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getFirestore, getDocs, collection, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const isi = document.getElementById("isi");
+const el = (tag, teks = "", kelas = "") => { const e = document.createElement(tag); e.textContent = teks; e.className = kelas; return e; };
+const rp = n => "Rp" + n.toLocaleString("id-ID");
+
+// Pengurus mencatat cicilan per tagihan (misalnya Kas Januari)
+async function cicilan() {
+  const tanda = el("p", "Memuat data…", "info");
+  isi.replaceChildren(tanda); scrollTo(0, 0);
+  const db = getFirestore(getApp());
+  const ambil = async n => (await getDocs(collection(db, n))).docs.map(d => ({ id: d.id, ...d.data() }));
+  let orang, tagihan, bayar, cicil;
+  try { [orang, tagihan, bayar, cicil] = await Promise.all(["anggota", "kas_tagihan", "kas_bayar", "kas_cicilan"].map(ambil)); }
+  catch (e) { tanda.textContent = "Gagal memuat: " + (e.code || e.message); return; }
+  if (!tanda.isConnected) return;
+  if (!tagihan.length) { tanda.textContent = "Belum ada tagihan kas."; return; }
+  const pilih = el("select"), daftar = el("div");
+  tagihan.forEach(g => pilih.append(el("option", g.nama + " (" + rp(g.nominal) + ")")));
+  const gambar = () => {
+    const g = tagihan[pilih.selectedIndex];
+    daftar.replaceChildren(...orang.filter(o => o.status === "disetujui" && !bayar.some(b => b.tagihanId === g.id && b.uid === o.id)).map(o => {
+      const id = g.id + "_" + o.id;
+      let c = cicil.find(x => x.id === id);
+      const k = el("div", "", "kartu"), info = el("p", "", "info"), input = el("input"), simpan = el("button", "Simpan");
+      input.type = "number"; input.min = 0; input.max = g.nominal; input.value = c?.dibayar || 0; simpan.type = "button";
+      const tulis = () => { const d = c?.dibayar || 0; info.textContent = "Sudah dibayar " + rp(d) + " • Kurang " + rp(Math.max(0, g.nominal - d)); };
+      simpan.onclick = async () => {
+        const n = Number(input.value);
+        if (!Number.isInteger(n) || n < 0 || n > g.nominal) return alert("Isi angka 0 sampai " + g.nominal);
+        try {
+          const data = { uid: o.id, tagihanId: g.id, dibayar: n };
+          await setDoc(doc(db, "kas_cicilan", id), data);
+          if (c) c.dibayar = n; else cicil.push(c = { id, ...data });
+          tulis();
+          if (n === g.nominal) alert(o.nama + " sudah penuh. Tandai lunas di panel kas.");
+        } catch (e) { alert("Gagal menyimpan: " + (e.code || e.message)); }
+      };
+      tulis();
+      k.append(el("h3", o.nama), info, el("p", "Total yang sudah dibayar (Rp):", "info"), input, simpan);
+      return k;
+    }));
+  };
+  pilih.onchange = gambar;
+  isi.replaceChildren(el("h3", "Cicilan kas"), pilih, daftar);
+  gambar();
+}
+
+new MutationObserver(() => {
+  const angka = isi.querySelector(":scope > .angka");
+  if (!angka || angka.dataset.cicil) return;
+  angka.dataset.cicil = "1";
+  const b = el("button", "Catat cicilan kas"); b.type = "button"; b.onclick = cicilan;
+  angka.after(b);
+}).observe(isi, { childList: true });
+</script>
