@@ -1,7 +1,61 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><!-- ===== MULTI ORGANISASI (mulai) ===== -->
+<script type="importmap">{"imports": {"https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js": "data:text/javascript,export%20%2A%20from%20%22https%3A//www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js%3Fasli%22%3B%0Aimport%20%7Bdoc%20as%20d%2Ccollection%20as%20c%7D%20from%20%22https%3A//www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js%3Fasli%22%3B%0Aconst%20org%3D%28%29%3D%3ElocalStorage.getItem%28%22mobvaOrg%22%29%7C%7C%22%22%3B%0Aconst%20isi%3D%28p%2Cs%29%3D%3Ep.type%3D%3D%3D%22firestore%22%26%26org%28%29%3F%5B%22organisasi%22%2Corg%28%29%2C...s%5D%3As%3B%0Aexport%20const%20doc%3D%28p%2C...s%29%3D%3Ed%28p%2C...isi%28p%2Cs%29%29%3B%0Aexport%20const%20collection%3D%28p%2C...s%29%3D%3Ec%28p%2C...isi%28p%2Cs%29%29%3B", "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js": "data:text/javascript,export%20%2A%20from%20%22https%3A//www.gstatic.com/firebasejs/12.0.0/firebase-auth.js%3Fasli%22%3B%0Aimport%20%7BcreateUserWithEmailAndPassword%20as%20c%2CsignInWithEmailAndPassword%20as%20s%7D%20from%20%22https%3A//www.gstatic.com/firebasejs/12.0.0/firebase-auth.js%3Fasli%22%3B%0Aconst%20org%3D%28%29%3D%3ElocalStorage.getItem%28%22mobvaOrg%22%29%7C%7C%22%22%3B%0Aconst%20e%3Dm%3D%3Eorg%28%29%3Fm.replace%28%22%40%22%2C%22.%22%2Borg%28%29.toLowerCase%28%29%2B%22%40%22%29%3Am%3B%0Aexport%20const%20createUserWithEmailAndPassword%3D%28a%2Cm%2Cp%29%3D%3Ec%28a%2Ce%28m%29%2Cp%29%3B%0Aexport%20const%20signInWithEmailAndPassword%3D%28a%2Cm%2Cp%29%3D%3Es%28a%2Ce%28m%29%2Cp%29%3B"}}</script>
+<script>
+addEventListener("DOMContentLoaded", () => {
+  const f = document.getElementById("form"), i = document.createElement("input"), b = document.createElement("button");
+  i.id = "org"; i.placeholder = "Kode organisasi (anggota lama: kosongkan)"; i.maxLength = 6;
+  i.value = localStorage.getItem("mobvaOrg") || "";
+  b.type = "button"; b.id = "buatOrg"; b.className = "teks"; b.textContent = "Buat organisasi baru";
+  f.prepend(i); f.append(b);
+  f.addEventListener("submit", () => {
+    const o = i.value.trim().toUpperCase();
+    localStorage.setItem("mobvaOrg", o);
+    if (o) document.getElementById("kode").value = o;
+  }, true);
+});
+</script>
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import { doc as akar } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js?asli";
+
+addEventListener("click", async e => {
+  if (e.target.id !== "buatOrg") return;
+  const nama = document.getElementById("nama").value.trim(), sandi = document.getElementById("sandi").value;
+  if (!nama || sandi.length < 6) return alert("Isi dulu Nama dan Kata Sandi (min. 6).");
+  const judul = (prompt("Nama organisasi:") || "").trim();
+  if (!judul) return;
+  const huruf = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const kode = [...crypto.getRandomValues(new Uint8Array(6))].map(n => huruf[n % 32]).join("");
+  const lama = localStorage.getItem("mobvaOrg") || "";
+  e.target.disabled = true;
+  let user;
+  try {
+    localStorage.setItem("mobvaOrg", kode);
+    const db = getFirestore(getApp());
+    user = (await createUserWithEmailAndPassword(getAuth(getApp()), nama.toLowerCase().replace(/[^a-z0-9]/g, "") + "@osis.app", sandi)).user;
+    await setDoc(akar(db, "organisasi", kode), { nama: judul, pemilik: user.uid });
+    await setDoc(doc(db, "kunci", "utama"), { kode });
+    await setDoc(doc(db, "pemilik", user.uid), { nama });
+    await setDoc(doc(db, "petugas", user.uid), { nama, peran: "pemilik" });
+    await setDoc(doc(db, "anggota", user.uid), { nama, jabatan: "Pengurus Inti", status: "disetujui", kode });
+    alert("Organisasi dibuat. CATAT kodenya: " + kode);
+    localStorage.setItem("mobvaMasuk", "1");
+    location.reload();
+  } catch (err) {
+    localStorage.setItem("mobvaOrg", lama);
+    if (user) await user.delete().catch(() => {});
+    alert("Gagal: " + (err.code || err.message));
+    e.target.disabled = false;
+  }
+});
+</script>
+<!-- ===== MULTI ORGANISASI (selesai) ===== -->
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOBVA SMART</title>
 <link rel="manifest" href="manifest.json">
