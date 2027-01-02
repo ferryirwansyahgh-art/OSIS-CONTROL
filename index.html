@@ -1831,3 +1831,88 @@ new MutationObserver(() => {
 </style>
 <script src="tema.js"></script>
 <style>html .hd img.logo{padding:0;width:48px;align-self:center}</style>
+<!-- ===== TAHAP 2: IDENTITAS ORGANISASI ===== -->
+<script type="module">
+import { getApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js?asli";
+
+const $ = id => document.getElementById(id);
+const org = () => localStorage.getItem("mobvaOrg") || "";
+const el = (tag, sifat = {}) => Object.assign(document.createElement(tag), sifat);
+let data = null, kunci = "", pemilik = false;
+
+// Pilihan jabatan umum untuk organisasi baru
+const lama = [...$("jabatan").options].map(o => o.text);
+const jabatan = () => {
+  const baru = ($("org")?.value || "").trim();
+  [...$("jabatan").options].forEach((o, i) => o.text = baru ? lama[i].replace(/ OSIS/, "") : lama[i]);
+};
+addEventListener("input", e => { if (e.target.id === "org") jabatan(); });
+jabatan();
+
+async function muat() {
+  const user = getAuth(getApp()).currentUser;
+  if (!user || !org() || kunci === org() + user.uid) return;
+  kunci = org() + user.uid;
+  try {
+    data = (await getDoc(doc(getFirestore(getApp()), "organisasi", org()))).data() || null;
+    pemilik = data?.pemilik === user.uid;
+    hias();
+  } catch (e) { kunci = ""; console.warn(e); }
+}
+
+function hias() {
+  const hal = $("hal");
+  if (!hal || !org() || !data) return;
+  const judul = hal.querySelector(".hd b"), logo = hal.querySelector(".hd img.logo"), hero = hal.querySelector(".hr > b");
+  if (judul && judul.textContent !== data.nama) judul.textContent = data.nama;
+  if (hero && hero.textContent !== data.nama) hero.textContent = data.nama;
+  if (logo && data.logo && logo.getAttribute("src") !== data.logo) logo.src = data.logo;
+  hal.querySelectorAll(".gr button").forEach(b => {
+    if (b.lastChild.textContent === "Kas OSIS") b.lastChild.textContent = "Kas";
+  });
+  const keluar = hal.querySelector(".keluarBaru");
+  if (pemilik && keluar && !$("aturOrg")) {
+    const b = el("button", { type: "button", id: "aturOrg", textContent: "Pengaturan organisasi", onclick: atur });
+    b.style.cssText = "width:100%;margin:0 0 12px";
+    keluar.before(b);
+  }
+}
+
+async function kecilkan(file) {
+  const g = await createImageBitmap(file), skala = Math.min(1, 200 / Math.max(g.width, g.height));
+  const c = el("canvas", { width: Math.round(g.width * skala), height: Math.round(g.height * skala) });
+  c.getContext("2d").drawImage(g, 0, 0, c.width, c.height);
+  return c.toDataURL("image/png");
+}
+
+function atur() {
+  const layar = el("div"), kotak = el("div", { className: "kartu" });
+  layar.style.cssText = "position:fixed;inset:0;z-index:100;display:flex;align-items:center;padding:24px;background:#000C";
+  kotak.style.width = "100%";
+  const nama = el("input", { value: data.nama, maxLength: 40 });
+  const file = el("input", { type: "file", accept: "image/*" });
+  const simpan = el("button", { type: "button", textContent: "Simpan" });
+  const batal = el("button", { type: "button", textContent: "Tutup", className: "teks", onclick: () => layar.remove() });
+  simpan.onclick = async () => {
+    if (!nama.value.trim()) return alert("Nama tidak boleh kosong.");
+    simpan.disabled = true;
+    try {
+      const baru = { nama: nama.value.trim() };
+      if (file.files[0]) baru.logo = await kecilkan(file.files[0]);
+      await updateDoc(doc(getFirestore(getApp()), "organisasi", org()), baru);
+      Object.assign(data, baru);
+      layar.remove(); hias();
+    } catch (e) { alert("Gagal: " + (e.code || e.message)); simpan.disabled = false; }
+  };
+  kotak.append(el("h3", { textContent: "Organisasi" }), el("p", { textContent: "Kode gabung: " + org() }),
+    el("p", { textContent: "Nama" }), nama, el("p", { textContent: "Logo" }), file, simpan, batal);
+  layar.append(kotak);
+  document.body.append(layar);
+}
+
+new MutationObserver(() => { muat(); hias(); }).observe($("app"), { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"] });
+muat();
+</script>
